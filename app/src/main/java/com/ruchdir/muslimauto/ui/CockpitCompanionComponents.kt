@@ -28,7 +28,6 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -58,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,178 +96,70 @@ fun PhoneSmartCockpitHub(
 
     var nearbyExpanded by remember { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // 1. Friday Surah Al-Kahf Banner
+    val search: (NearbyPlaceCategory) -> Unit = { category ->
+        nearbyExpanded = true
+        scope.launch {
+            NearbyPlacesRepository.searchNearby(
+                category = category,
+                latitude = ambient.latitude,
+                longitude = ambient.longitude
+            )
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // On Friday, the Surah that is read that day.
         if (QuranSurahUiState.isFridayKahfWindow(now)) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MuslimAutoColors.SurfaceBase,
-                border = BorderStroke(1.dp, MuslimAutoColors.Outline)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (isThai) "ซุนนะฮ์วันศุกร์ · ซูเราะห์อัลกะฮ์ฟิ (#18)" else "Jumu'ah Sunnah · Surah Al-Kahf (#18)",
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MuslimAutoColors.TextPrimary
-                        )
-                        Text(
-                            text = if (isThai) "แตะเพื่อเปิดฟังซูเราะห์อัลกะฮ์ฟิทันทีขณะเดินทาง" else "Tap to play Surah Al-Kahf on your drive",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MuslimAutoColors.TextPrimary
-                        )
+            Column {
+                HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
+                HomeRow(
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
+                    title = if (isThai) "ซูเราะฮ์อัลกะฮ์ฟิ" else "Surah Al-Kahf",
+                    subtitle = if (isThai) "ซุนนะฮ์วันศุกร์ แตะเพื่อฟัง" else "Friday Sunnah. Tap to listen",
+                    trailingIcon = Icons.Rounded.PlayArrow,
+                    onClick = {
+                        QuranSurahRepository.playOrToggleSurah(context, QuranSurahUiState.SURAH_AL_KAHF_NUMBER)
                     }
-                    FilledTonalButton(
-                        onClick = {
-                            QuranSurahRepository.playOrToggleSurah(
-                                context,
-                                QuranSurahUiState.SURAH_AL_KAHF_NUMBER
-                            )
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (isThai) "เปิดฟัง" else "Play")
-                    }
-                }
+                )
             }
         }
 
-        // 2. 1-Tap Nearby Mosque & Halal Food Finder
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MuslimAutoColors.SurfaceBase,
-            border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+        HomeSection(
+            title = if (isThai) "สถานที่ใกล้ตัว" else "Nearby places",
+            trailing = {
+                if (nearbyExpanded) {
+                    IconButton(onClick = { nearbyExpanded = false }, modifier = Modifier.size(48.dp)) {
                         Icon(
-                            imageVector = Icons.Rounded.Explore,
-                            contentDescription = null,
-                            tint = MuslimAutoColors.TextPrimary,
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = if (isThai) "ปิดผลค้นหา" else "Close results",
                             modifier = Modifier.size(20.dp)
                         )
-                        Text(
-                            text = if (isThai) "สถานที่ใกล้ตัว" else "Nearby places",
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    }
-                    if (nearbyExpanded) {
-                        IconButton(
-                            onClick = { nearbyExpanded = false },
-                            modifier = Modifier.size(28.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = if (isThai) "ปิด" else "Close",
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
                     }
                 }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilledTonalButton(
-                        onClick = {
-                            nearbyExpanded = true
-                            scope.launch {
-                                NearbyPlacesRepository.searchNearby(
-                                    category = NearbyPlaceCategory.MOSQUE,
-                                    latitude = ambient.latitude,
-                                    longitude = ambient.longitude
-                                )
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.LocationOn,
-                            contentDescription = null,
-                            modifier = Modifier.size(17.dp)
+            }
+        ) {
+            Column {
+                HomeRow(
+                    icon = Icons.Rounded.LocationOn,
+                    title = if (isThai) "มัสยิดใกล้ฉัน" else "Mosques near me",
+                    onClick = { search(NearbyPlaceCategory.MOSQUE) }
+                )
+                HomeRow(
+                    icon = Icons.Rounded.Restaurant,
+                    title = if (isThai) "อาหารฮาลาล" else "Halal food",
+                    onClick = { search(NearbyPlaceCategory.HALAL_FOOD) }
+                )
+                HomeRow(
+                    icon = Icons.Rounded.Map,
+                    title = if (isThai) "ค้นใน Google Maps" else "Search in Google Maps",
+                    onClick = {
+                        NearbyPlacesRepository.launchPhoneQuickSearch(
+                            context = context,
+                            category = nearbyState.activeCategory,
+                            isThai = isThai
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (isThai) "มัสยิดใกล้ฉัน" else "Mosques", maxLines = 2, textAlign = TextAlign.Center)
                     }
-                    FilledTonalButton(
-                        onClick = {
-                            nearbyExpanded = true
-                            scope.launch {
-                                NearbyPlacesRepository.searchNearby(
-                                    category = NearbyPlaceCategory.HALAL_FOOD,
-                                    latitude = ambient.latitude,
-                                    longitude = ambient.longitude
-                                )
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Restaurant,
-                            contentDescription = null,
-                            modifier = Modifier.size(17.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (isThai) "อาหารฮาลาล" else "Halal Food", maxLines = 2, textAlign = TextAlign.Center)
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            NearbyPlacesRepository.launchPhoneQuickSearch(
-                                context = context,
-                                category = nearbyState.activeCategory,
-                                isThai = isThai
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Map,
-                            contentDescription = null,
-                            modifier = Modifier.size(17.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (isThai) "ค้นใน Google Maps" else "Search in Google Maps")
-                    }
-                }
+                )
 
                 if (nearbyExpanded) {
                     val items = nearbyState.activeItems

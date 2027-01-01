@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import com.ruchdir.muslimauto.ui.theme.MuslimAutoDark
 import com.ruchdir.muslimauto.home.QuranDivisions
 import com.ruchdir.muslimauto.home.QuranDivision
 import androidx.compose.material3.DropdownMenuItem
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.rounded.OfflinePin
 import com.ruchdir.muslimauto.home.TafsirRepository
 import com.ruchdir.muslimauto.R
 import androidx.compose.ui.res.painterResource
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -53,32 +51,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FormatListNumbered
-import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.Thunderstorm
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -106,9 +94,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -126,7 +112,6 @@ import com.ruchdir.muslimauto.home.AmbientDashboardState
 import com.ruchdir.muslimauto.home.DuaItem
 import com.ruchdir.muslimauto.home.DuaRepository
 import com.ruchdir.muslimauto.home.HeadingSource
-import com.ruchdir.muslimauto.home.LocationSourceKind
 import com.ruchdir.muslimauto.home.QiblaHeadingTracker
 import com.ruchdir.muslimauto.home.QuranRepository
 import com.ruchdir.muslimauto.home.QuranSurahInfo
@@ -139,7 +124,6 @@ import com.ruchdir.muslimauto.state.DashBridgeUiState
 import com.ruchdir.muslimauto.state.PhoneTab
 import com.ruchdir.muslimauto.ui.theme.AmiriFontFamily
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoColors
-import com.ruchdir.muslimauto.ui.theme.MuslimAutoFontFamily
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -182,11 +166,12 @@ fun HomeLandingWorkspace(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         HomeHeader(
             ambient = ambient,
             strings = strings,
+            isThai = isThai,
             dateText = now.format(dateFormatter),
             onLocationClick = onRequestLocationAndRefresh,
             onRefreshClick = onRefreshOnly
@@ -390,6 +375,7 @@ fun QuranWorkspace(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QuranDailyCard(
     quranState: QuranUiState,
@@ -404,170 +390,115 @@ private fun QuranDailyCard(
 ) {
     val ayah = quranState.ayah
     val isBookmarked = quranState.isBookmarked()
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MuslimAutoColors.SurfaceBase,
-        border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
+    HomeSection(
+        title = strings.dailyQuranTitle,
+        trailing = {
+            if (quranState.bookmarks.isNotEmpty()) {
+                TextButton(onClick = onOpenBookmarks, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(
+                        imageVector = Icons.Rounded.Favorite,
+                        contentDescription = strings.savedAyahsTitle,
+                        tint = MuslimAutoColors.AccentCyan,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = "${quranState.bookmarks.size}", color = MuslimAutoColors.TextPrimary)
+                }
+            }
+        }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onExpand)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .clickable(role = Role.Button, onClickLabel = if (isThai) "อ่านเต็มจอ" else "Read full screen", onClick = onExpand),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.size(18.dp)
-                    )
+                Text(
+                    text = "${ayah.surahNameEn} · ${ayah.verseKey}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MuslimAutoColors.TextSecondary
+                )
+                if (ayah.surahNameAr.isNotBlank()) {
                     Text(
-                        text = strings.dailyQuranTitle,
-                        // The title gives way first, so the saved count beside it stays whole.
-                        modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MuslimAutoColors.TextPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (quranState.bookmarks.isNotEmpty()) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MuslimAutoColors.SurfaceElevated,
-                            border = BorderStroke(1.dp, MuslimAutoColors.Outline),
-                            modifier = Modifier.clickable(role = Role.Button, onClick = onOpenBookmarks)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Favorite,
-                                    contentDescription = strings.savedAyahsTitle,
-                                    tint = MuslimAutoColors.AccentCyan,
-                                    modifier = Modifier.size(11.dp)
-                                )
-                                Text(
-                                    text = "${quranState.bookmarks.size}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MuslimAutoColors.TextPrimary
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onShuffle, modifier = Modifier.size(44.dp)) {
-                        if (quranState.isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = MuslimAutoColors.AccentCyan
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Shuffle,
-                                contentDescription = strings.randomNewAyahBtn,
-                                tint = MuslimAutoColors.TextSecondary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                    IconButton(onClick = onNextAyah, modifier = Modifier.size(44.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.SkipNext,
-                            contentDescription = strings.nextAyahBtn,
-                            tint = MuslimAutoColors.TextPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(44.dp)) {
-                        Icon(
-                            imageVector = if (isBookmarked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = strings.bookmarkAyahBtn,
-                            tint = if (isBookmarked) MuslimAutoColors.AccentCyan else MuslimAutoColors.TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    IconButton(onClick = onToggleAudio, modifier = Modifier.size(44.dp)) {
-                        Icon(
-                            imageVector = if (quranState.isPlayingAudio) {
-                                Icons.Rounded.Stop
-                            } else {
-                                Icons.AutoMirrored.Rounded.VolumeUp
-                            },
-                            contentDescription = if (quranState.isPlayingAudio) strings.stopDuaBtn else strings.listenDuaBtn,
-                            tint = MuslimAutoColors.AccentCyan,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MuslimAutoColors.SurfaceBase,
-                border = BorderStroke(1.dp, MuslimAutoColors.SurfaceInteractive)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "${ayah.surahNameEn} · ${ayah.verseKey}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MuslimAutoColors.TextSecondary
-                        )
-                        if (ayah.surahNameAr.isNotBlank()) {
-                            Text(
-                                text = ayah.surahNameAr,
-                                style = TextStyle(
-                                    fontFamily = AmiriFontFamily,
-                                    fontSize = 15.sp,
-                                    textDirection = TextDirection.Rtl
-                                ),
-                                textAlign = TextAlign.Right,
-                                color = MuslimAutoColors.TextSecondary
-                            )
-                        }
-                    }
-                    Text(
-                        text = ayah.arabicUthmani,
+                        text = ayah.surahNameAr,
                         style = TextStyle(
                             fontFamily = AmiriFontFamily,
-                            fontSize = 23.sp,
-                            lineHeight = 46.sp,
-                            fontWeight = FontWeight.Normal,
+                            fontSize = 15.sp,
                             textDirection = TextDirection.Rtl
                         ),
-                        color = MuslimAutoColors.TextPrimary,
                         textAlign = TextAlign.Right,
-                        modifier = Modifier.fillMaxWidth()
+                        color = MuslimAutoColors.TextSecondary
                     )
-                    Text(
-                        text = if (isThai) ayah.translationTh else ayah.translationEn,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MuslimAutoColors.TextPrimary
+                }
+            }
+            Text(
+                text = ayah.arabicUthmani,
+                style = TextStyle(
+                    fontFamily = AmiriFontFamily,
+                    fontSize = 25.sp,
+                    lineHeight = 50.sp,
+                    fontWeight = FontWeight.Normal,
+                    textDirection = TextDirection.Rtl
+                ),
+                color = MuslimAutoColors.TextPrimary,
+                textAlign = TextAlign.Right,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = if (isThai) ayah.translationTh else ayah.translationEn,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MuslimAutoColors.TextPrimary
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        // What can be done with the Ayah, under it; wraps when large text needs the room.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            ListenButton(
+                isPlaying = quranState.isPlayingAudio,
+                label = strings.listenDuaBtn,
+                stopLabel = strings.stopDuaBtn,
+                onClick = onToggleAudio
+            )
+            Row {
+                IconButton(onClick = onToggleBookmark, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = if (isBookmarked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        contentDescription = strings.bookmarkAyahBtn,
+                        tint = if (isBookmarked) MuslimAutoColors.AccentCyan else MuslimAutoColors.TextPrimary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                IconButton(onClick = onShuffle, modifier = Modifier.size(48.dp)) {
+                    if (quranState.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = MuslimAutoColors.AccentCyan
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Shuffle,
+                            contentDescription = strings.randomNewAyahBtn,
+                            tint = MuslimAutoColors.TextPrimary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+                IconButton(onClick = onNextAyah, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.Rounded.SkipNext,
+                        contentDescription = strings.nextAyahBtn,
+                        tint = MuslimAutoColors.TextPrimary,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
@@ -1899,94 +1830,25 @@ private fun DuaSectionCard(
     val isThai = uiState.language.code == "th"
     val isSpeaking = playingDuaId == selectedDua.id
 
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MuslimAutoColors.SurfaceBase,
-        border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
-    ) {
+    HomeSection(title = strings.dailyDuasTitle) {
+        UnderlinedChoices(
+            choices = items,
+            selected = selectedDua,
+            label = { if (isThai) it.titleTh else it.titleEn },
+            onSelect = { selectedId = it.id }
+        )
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = strings.dailyDuasTitle,
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                }
-
-                FilledTonalButton(
-                    onClick = {
-                        DuaRepository.toggleSpeak(context, selectedDua, uiState.language)
-                    },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.heightIn(min = 38.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (isSpeaking) strings.stopDuaBtn else strings.listenDuaBtn,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items.forEach { dua ->
-                    FilterChip(
-                        selected = dua.id == selectedDua.id,
-                        onClick = { selectedId = dua.id },
-                        label = {
-                            Text(
-                                text = if (isThai) dua.titleTh else dua.titleEn,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-                    )
-                }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MuslimAutoColors.SurfaceBase,
-                border = BorderStroke(1.dp, MuslimAutoColors.SurfaceInteractive)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    DuaText(dua = selectedDua, isThai = isThai)
-                }
-            }
+            DuaText(dua = selectedDua, isThai = isThai)
         }
+        Spacer(modifier = Modifier.height(12.dp))
+        ListenButton(
+            isPlaying = isSpeaking,
+            label = strings.listenDuaBtn,
+            stopLabel = strings.stopDuaBtn,
+            onClick = { DuaRepository.toggleSpeak(context, selectedDua, uiState.language) }
+        )
     }
 }

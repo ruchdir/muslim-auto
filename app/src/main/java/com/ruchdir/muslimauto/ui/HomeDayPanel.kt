@@ -67,6 +67,7 @@ import kotlin.math.sin
 internal fun HomeHeader(
     ambient: AmbientDashboardState,
     strings: AppStrings,
+    isThai: Boolean,
     dateText: String,
     onLocationClick: () -> Unit,
     onRefreshClick: () -> Unit
@@ -80,7 +81,11 @@ internal fun HomeHeader(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .clickable(role = Role.Button, onClick = onLocationClick),
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = if (isThai) "ใช้ตำแหน่งปัจจุบัน" else "Use current location",
+                        onClick = onLocationClick
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -120,6 +125,12 @@ internal fun HomeHeader(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    // Under the place, on the same edge as its name.
+                    Text(
+                        text = listOf(dateText, ambient.hijriDateLabel).filter { it.isNotBlank() }.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MuslimAutoColors.TextSecondary
+                    )
                 }
             }
             IconButton(onClick = onRefreshClick, modifier = Modifier.size(48.dp)) {
@@ -138,11 +149,6 @@ internal fun HomeHeader(
                 }
             }
         }
-        Text(
-            text = listOf(dateText, ambient.hijriDateLabel).filter { it.isNotBlank() }.joinToString("   "),
-            style = MaterialTheme.typography.bodySmall,
-            color = MuslimAutoColors.TextSecondary
-        )
     }
 }
 
@@ -403,7 +409,7 @@ internal fun QiblaRow(ambient: AmbientDashboardState, isThai: Boolean, onClick: 
     }
 }
 
-/** The weather and the air, as plain lines under a hairline. */
+/** The weather and the air, as plain lines. */
 @Composable
 internal fun WeatherPanel(ambient: AmbientDashboardState, strings: AppStrings, isThai: Boolean) {
     val level = ambient.airQualityLevel()
@@ -428,17 +434,17 @@ internal fun WeatherPanel(ambient: AmbientDashboardState, strings: AppStrings, i
             "${strings.windLabel} ${ambient.windKmh?.let { "${it.roundToInt()} km/h" } ?: "--"}"
         )
     )
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
-        lines.map { parts -> parts.filter { it.isNotBlank() }.joinToString("   ") }
-            .filter { it.isNotBlank() }
-            .forEachIndexed { index, line ->
-                Text(
-                    text = line,
-                    style = if (index == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-                    color = if (index == 0) MuslimAutoColors.TextPrimary else MuslimAutoColors.TextSecondary,
-                    modifier = if (index == 0) Modifier.padding(top = 8.dp) else Modifier
-                )
-            }
+    HomeSection(title = if (isThai) "อากาศตอนนี้" else "Weather now") {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            lines.map { parts -> parts.filter { it.isNotBlank() }.joinToString("   ") }
+                .filter { it.isNotBlank() }
+                .forEachIndexed { index, line ->
+                    Text(
+                        text = line,
+                        style = if (index == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                        color = if (index == 0) MuslimAutoColors.TextPrimary else MuslimAutoColors.TextSecondary
+                    )
+                }
+        }
     }
 }
