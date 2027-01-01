@@ -679,7 +679,10 @@ private fun MuslimAutoCompanionScreen() {
                                         )
                                     }
                                 },
-                                actions = micButton
+                                actions = {
+                                    UpdateButton(isThai = isThai)
+                                    micButton()
+                                }
                             )
                             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                                 HomeLandingWorkspace(
@@ -757,6 +760,9 @@ private fun MuslimAutoCompanionScreen() {
             }
         }
     }
+
+    // Not over a video that is filling the screen.
+    if (!isPhoneFullscreen) UpdatePrompt(isThai = isThai)
 
     if (voiceState.isVisible) {
         PhoneVoiceCommandDialog(
@@ -2854,6 +2860,7 @@ private fun SettingsPageContent(
                                     )
                                     if (id != null) {
                                         downloadEnqueued = true
+                                        UpdateNotice.downloaded(res.release.tagName)
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth()
