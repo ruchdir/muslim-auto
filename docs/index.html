@@ -39,6 +39,18 @@
   ol { margin: 0; padding-left: 1.4em; }
   li { margin-bottom: 12px; }
   li::marker { color: var(--brass); }
+  .install { font-size: 1.125rem; }
+  .install > p { margin-bottom: 12px; max-width: 40em; }
+  .install h3 { margin: 40px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1.5rem; color: var(--brass); }
+  .install ol { max-width: 40em; }
+  .install li { margin-bottom: 16px; padding-left: 4px; }
+  .install b { font-weight: 500; color: var(--ivory); background: #17383A; border-radius: 4px; padding: 1px 7px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .warn { padding: 16px 18px; border: 2px solid var(--brass); border-radius: 8px; }
+  .file { display: block; width: fit-content; margin-top: 8px; padding: 12px 20px; border-radius: 8px; background: var(--brass); color: var(--deep); font-weight: 500; text-decoration: none; }
+  details { border-top: 1px solid var(--line); max-width: 45em; }
+  summary { cursor: pointer; padding: 16px 0; font-weight: 500; }
+  summary:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+  details p { padding-bottom: 20px; color: var(--muted); }
   .notes { color: var(--muted); }
   .notes p { margin-bottom: 12px; max-width: 44em; }
   footer { margin-top: 72px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); }
@@ -56,8 +68,8 @@
   <img src="assets/icon.svg" alt="" width="96" height="96">
   <h1>Muslim Auto</h1>
   <p>เวลาละหมาดและอัลกุรอานบนจอรถ ใช้ได้ทั้ง Android Auto และมือถือ</p>
-  <a class="get" href="https://github.com/ruchdir/muslim-auto/releases/latest">ดาวน์โหลด APK</a>
-  <span>ฟรี สำหรับ Android 10 ขึ้นไป</span>
+  <a class="get" href="#install">ดูวิธีติดตั้ง</a>
+  <span>ฟรี สำหรับมือถือ Android 10 ขึ้นไป</span>
 </header>
 
 <main class="wrap">
@@ -88,14 +100,80 @@
     </div>
   </section>
 
-  <section>
+  <section id="install" class="install">
     <h2>วิธีติดตั้ง</h2>
+    <p>ทำตามทีละข้อจากบนลงล่าง ทำบนมือถือเครื่องที่จะใช้กับรถ และทำตอนรถจอดอยู่</p>
+    <p><strong>ต้องมี:</strong> มือถือ Android 10 ขึ้นไป (iPhone ใช้ไม่ได้) รถหรือจอรถที่ใช้ Android Auto ได้ และอินเทอร์เน็ต</p>
+    <p class="warn"><strong>ข้อสำคัญที่สุด:</strong> ดาวน์โหลด Muslim Auto มาแล้ว <strong>อย่ากดเปิดไฟล์</strong> ต้องติดตั้งด้วยแอพชื่อ KingInstaller เท่านั้น ไม่อย่างนั้นจอรถจะไม่เห็นแอพ</p>
+
+    <h3>ขั้นที่ 1 ดาวน์โหลดสองไฟล์</h3>
+    <p>KingInstaller เป็นแอพฟรีของนักพัฒนาคนอื่น ช่วยติดตั้งแอพให้จอรถมองเห็น ให้ดาวน์โหลดจากปุ่มด้านล่างเท่านั้น</p>
     <ol>
-      <li>ดาวน์โหลดไฟล์ APK เก็บไว้ในโฟลเดอร์ Downloads <strong>อย่าแตะเปิดไฟล์</strong>จาก Chrome หรือแอพจัดการไฟล์</li>
-      <li>ติดตั้งด้วย <a href="https://github.com/fcaronte/KingInstaller/releases">KingInstaller</a> โดยลอง Classic mode ก่อน ถ้าติดตั้งแบบปกติ Android Auto จะไม่แสดงแอพ</li>
-      <li>เปิด Unknown sources ในการตั้งค่านักพัฒนาของ Android Auto</li>
-      <li>ตั้งแบตเตอรี่ของแอพเป็น “ไม่จำกัด” แล้วติ๊ก Muslim Auto ใน Android Auto → Customise Launcher</li>
+      <li>กดปุ่มนี้ <a class="file" href="https://github.com/fcaronte/KingInstaller/releases/latest">หน้าดาวน์โหลด KingInstaller</a></li>
+      <li>เลื่อนลงไปที่คำว่า <b>Assets</b> แล้วกดไฟล์ที่ชื่อขึ้นต้นด้วย <b>KingInstaller</b> และลงท้ายด้วย <b>.apk</b> (ถ้าไม่เห็นไฟล์ ให้กดคำว่า Assets ก่อน)</li>
+      <li>กลับมาหน้านี้ แล้วกดปุ่มนี้ <a class="file" href="https://github.com/ruchdir/muslim-auto/releases/latest">หน้าดาวน์โหลด Muslim Auto</a></li>
+      <li>ที่ <b>Assets</b> กดไฟล์ที่ชื่อขึ้นต้นด้วย <b>muslimauto</b> และลงท้ายด้วย <b>.apk</b></li>
+      <li>ถ้ามือถือเตือนว่าไฟล์อาจเป็นอันตราย ให้กด <b>ดาวน์โหลดต่อไป</b> (Download anyway) <strong>ดาวน์โหลดเสร็จแล้วยังไม่ต้องกดเปิด</strong></li>
     </ol>
+
+    <h3>ขั้นที่ 2 ติดตั้ง KingInstaller</h3>
+    <ol>
+      <li>เปิดแอพ <b>ไฟล์</b> หรือ <b>ไฟล์ของฉัน</b> (My Files) ในมือถือ แล้วเข้าโฟลเดอร์ <b>ดาวน์โหลด</b> (Downloads)</li>
+      <li>กดไฟล์ <b>KingInstaller</b> แล้วกด <b>ติดตั้ง</b> (Install)</li>
+      <li>ถ้ามือถือบอกว่าไม่อนุญาตให้ติดตั้งแอพที่ไม่รู้จัก ให้กด <b>การตั้งค่า</b> เปิดสวิตช์ <b>อนุญาตจากแหล่งนี้</b> แล้วกดย้อนกลับ</li>
+    </ol>
+
+    <h3>ขั้นที่ 3 ใช้ KingInstaller ติดตั้ง Muslim Auto</h3>
+    <ol>
+      <li>เปิดแอพ <b>KingInstaller</b></li>
+      <li>เลือกไฟล์ <b>muslimauto….apk</b> จากโฟลเดอร์ดาวน์โหลด</li>
+      <li><strong>ไม่ต้องเปิดสวิตช์ใด ๆ</strong> แล้วกดปุ่ม <b>Install</b> (อาจเขียนว่า Install as King)</li>
+      <li>มือถือจะถามว่าจะติดตั้งไหม ให้กด <b>ติดตั้ง</b> ถ้าถามเรื่องอนุญาตให้ KingInstaller ติดตั้งแอพ ให้เปิด <b>อนุญาตจากแหล่งนี้</b></li>
+      <li>รอสักครู่ KingInstaller จะตรวจและแจ้งว่าใช้กับ Android Auto ได้หรือไม่</li>
+    </ol>
+
+    <h3>ขั้นที่ 4 ตั้งค่า Android Auto</h3>
+    <ol>
+      <li>เปิด <b>การตั้งค่า</b> ของมือถือ พิมพ์ค้นหาคำว่า <b>Android Auto</b> แล้วกดเข้าไป</li>
+      <li>เลื่อนลงล่างสุด กดที่คำว่า <b>เวอร์ชัน</b> (Version) หนึ่งครั้ง แล้วกดที่เดิมรัว ๆ ประมาณ 10 ครั้ง จนมีข้อความถามเรื่องการตั้งค่านักพัฒนา ให้กด <b>ตกลง</b></li>
+      <li>กดปุ่มจุดสามจุด <b>⋮</b> มุมขวาบน เลือก <b>การตั้งค่าสำหรับนักพัฒนาซอฟต์แวร์</b> (Developer settings)</li>
+      <li>เลื่อนหา <b>แหล่งที่ไม่รู้จัก</b> (Unknown sources) แล้วติ๊กเปิด</li>
+      <li>กดย้อนกลับ เข้าเมนู <b>ปรับแต่ง Launcher</b> (Customise Launcher) แล้วติ๊ก <b>Muslim Auto</b></li>
+    </ol>
+
+    <h3>ขั้นที่ 5 เปิดแอพครั้งแรก</h3>
+    <ol>
+      <li>เปิดแอพ <b>Muslim Auto</b> บนมือถือ ถ้าถามขอใช้ตำแหน่ง ให้กด <b>อนุญาต</b> เพื่อให้เวลาละหมาดตรงกับที่อยู่</li>
+      <li>ไปที่ <b>การตั้งค่า</b> ของมือถือ → <b>แอป</b> → <b>Muslim Auto</b> → <b>แบตเตอรี่</b> → เลือก <b>ไม่จำกัด</b> (Unrestricted) เพื่อให้เสียงไม่หยุดกลางทาง</li>
+    </ol>
+
+    <h3>ขั้นที่ 6 ต่อกับรถ</h3>
+    <ol>
+      <li>เสียบสายมือถือกับรถ หรือต่อ Android Auto แบบไร้สายตามที่เคยใช้</li>
+      <li>บนจอรถ เปิดหน้ารวมแอพ แล้วกด <b>Muslim Auto</b> เป็นอันเสร็จ</li>
+    </ol>
+
+    <h3>ถ้าติดปัญหา</h3>
+    <details>
+      <summary>มือถือ Samsung ขึ้นว่าถูกบล็อก ติดตั้งไม่ได้</summary>
+      <p>ไปที่ <b>การตั้งค่า</b> → <b>ความปลอดภัยและความเป็นส่วนตัว</b> → <b>ตัวบล็อกอัตโนมัติ</b> (Auto Blocker) ปิดชั่วคราว ติดตั้งให้เสร็จ <strong>แล้วกลับมาเปิดเหมือนเดิม</strong></p>
+    </details>
+    <details>
+      <summary>มีหน้าต่าง Play Protect เตือน</summary>
+      <p>เพราะแอพนี้ไม่ได้มาจาก Play Store ถ้าดาวน์โหลดจากปุ่มในหน้านี้ ให้กด <b>รายละเอียดเพิ่มเติม</b> แล้วกด <b>ติดตั้งต่อไป</b></p>
+    </details>
+    <details>
+      <summary>จอรถไม่มี Muslim Auto</summary>
+      <p>เช็กว่าติ๊ก <b>แหล่งที่ไม่รู้จัก</b> และติ๊ก Muslim Auto ในปรับแต่ง Launcher แล้ว (ขั้นที่ 4) จากนั้นถอดสายแล้วเสียบใหม่ ถ้าเคยกดเปิดไฟล์ติดตั้งเอง ให้ลบแอพ Muslim Auto ออก แล้วเริ่มใหม่ที่ขั้นที่ 3</p>
+    </details>
+    <details>
+      <summary>กด Install ใน KingInstaller แล้วไม่มีอะไรเกิดขึ้น หรือยังไม่ได้ผล</summary>
+      <p>มือถือบางรุ่น เช่น Android 13 บางเครื่อง ใช้วิธีปกตินี้ไม่ได้ ให้คนที่เก่งมือถือช่วยอ่าน <a href="https://github.com/fcaronte/KingInstaller">คู่มือของ KingInstaller</a></p>
+    </details>
+    <details>
+      <summary>มีเวอร์ชันใหม่ จะอัปเดตยังไง</summary>
+      <p>ดาวน์โหลดไฟล์ Muslim Auto ใหม่ แล้วทำขั้นที่ 3 อีกครั้ง ไม่ต้องลบแอพเดิม การตั้งค่าจะยังอยู่ <strong>อย่ากดติดตั้งจากไฟล์โดยตรง</strong></p>
+    </details>
   </section>
 
   <section class="notes">
