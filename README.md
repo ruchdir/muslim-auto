@@ -75,8 +75,8 @@ keyPassword=<your-key-password>
 ### Publishing a release
 1. Add the repository secrets `MUSLIMAUTO_KEYSTORE_BASE64`, `MUSLIMAUTO_KEYSTORE_PASSWORD`, `MUSLIMAUTO_KEY_ALIAS` and `MUSLIMAUTO_KEY_PASSWORD` (once). Without them the workflow signs with a temporary key, and that APK cannot be updated later.
 2. Raise `versionCode` and `versionName` in `app/build.gradle.kts` (not needed for the first release), and update the "What's New" notes and default tag in `.github/workflows/release-apk.yml`.
-3. Push to `main`, then create the tag `vX.Y.Z` on it.
-4. Run the **Build & Publish Release APK** workflow with that tag.
+3. Push to `main`.
+4. On GitHub, open **Actions → Build & Publish Release APK → Run workflow** on `main`, and enter `vX.Y.Z` to match `versionName`. The run creates the tag, builds the signed APK and publishes the release.
 
 ### Install so Android Auto shows the app
 Android Auto hides sideloaded car apps unless Android records `com.android.vending` as the installer. Enabling **Unknown sources** alone is not enough. Install the APK with [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) rather than by tapping it; see the [Thai step-by-step guide](https://ruchdir.github.io/muslim-auto/#install) or [AGENTS.md](AGENTS.md#4-build-install-and-test).

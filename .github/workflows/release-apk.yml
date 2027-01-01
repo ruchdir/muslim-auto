@@ -18,7 +18,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      # An existing tag is rebuilt as it was. A new one is made from the branch the run started on.
+      - name: Choose the commit to release
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            git checkout -q "refs/tags/$TAG"
+          fi
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $TAG does not match versionName $VERSION in app/build.gradle.kts"
+            exit 1
+          fi
+          echo "RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -112,5 +127,5 @@ jobs:
             gh release upload "$TAG" "$APK" --clobber
             gh release edit "$TAG" --notes-file release-notes.md
           else
-            gh release create "$TAG" "$APK" --title "Muslim Auto ${TAG}" --notes-file release-notes.md
+            gh release create "$TAG" "$APK" --target "$RELEASE_SHA" --title "Muslim Auto ${TAG}" --notes-file release-notes.md
           fi
