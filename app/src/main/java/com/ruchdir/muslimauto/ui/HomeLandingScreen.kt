@@ -310,7 +310,8 @@ fun QuranWorkspace(
     uiState: DashBridgeUiState,
     strings: AppStrings,
     isKaraokeOpen: Boolean,
-    onKaraokeOpenChange: (Boolean) -> Unit
+    onKaraokeOpenChange: (Boolean) -> Unit,
+    topBarEnd: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
     val surahState by QuranSurahRepository.state.collectAsStateWithLifecycle()
@@ -346,7 +347,8 @@ fun QuranWorkspace(
         onOpenKaraokeFullscreen = { onKaraokeOpenChange(true) },
         onOpenTafsir = { number -> readingSurah = number },
         onOpenFavorites = { isFavoritesOpen = true },
-        onOpenSearch = { isQuranSearchOpen = true }
+        onOpenSearch = { isQuranSearchOpen = true },
+        topBarEnd = topBarEnd
     )
 
     if (isFavoritesOpen) {
@@ -1100,7 +1102,8 @@ internal fun QuranSurahsPage(
     onOpenKaraokeFullscreen: () -> Unit,
     onOpenTafsir: (Int) -> Unit,
     onOpenFavorites: () -> Unit,
-    onOpenSearch: () -> Unit
+    onOpenSearch: () -> Unit,
+    topBarEnd: @Composable () -> Unit = {}
 ) {
     var onlyOffline by remember { mutableStateOf(false) }
     var showDownloadAllConfirm by remember { mutableStateOf(false) }
@@ -1120,27 +1123,11 @@ internal fun QuranSurahsPage(
                 .padding(top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header
             var menuOpen by remember { mutableStateOf(false) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (isThai) "อัลกุรอาน" else "Qur'an",
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                    Text(
-                        text = if (isThai) surahState.activeReciter.nameTh else surahState.activeReciter.nameEn,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MuslimAutoColors.TextSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            PhoneTopBar(
+                title = if (isThai) "อัลกุรอาน" else "Qur'an",
+                subtitle = if (isThai) surahState.activeReciter.nameTh else surahState.activeReciter.nameEn,
+                actions = {
                 IconButton(onClick = onOpenSearch) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
@@ -1206,7 +1193,9 @@ internal fun QuranSurahsPage(
                         }
                     }
                 }
-            }
+                topBarEnd()
+                }
+            )
 
             if (surahState.isDownloadingAll) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1992,29 +1981,7 @@ private fun DuaSectionCard(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = selectedDua.arabicText,
-                        style = TextStyle(
-                            fontFamily = AmiriFontFamily,
-                            fontSize = 22.sp,
-                            lineHeight = 38.sp,
-                            fontWeight = FontWeight.Normal,
-                            textDirection = TextDirection.Rtl
-                        ),
-                        color = MuslimAutoColors.TextPrimary,
-                        textAlign = TextAlign.Right,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = selectedDua.transliteration,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MuslimAutoColors.TextSecondary
-                    )
-                    Text(
-                        text = if (isThai) selectedDua.translationTh else selectedDua.translationEn,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MuslimAutoColors.TextPrimary
-                    )
+                    DuaText(dua = selectedDua, isThai = isThai)
                 }
             }
         }

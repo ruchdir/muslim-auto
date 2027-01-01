@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Two open hands raised side by side, as in Du'a. -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M11,19.5V8.2c0,-1.5 -1.9,-1.8 -2.4,-0.4L6.4,13.5 4.9,11.9c-1.1,-1 -2.6,0.2 -1.8,1.5l3.6,6.1h4.3zM13,19.5V8.2c0,-1.5 1.9,-1.8 2.4,-0.4l2.2,5.7 1.5,-1.6c1.1,-1 2.6,0.2 1.8,1.5l-3.6,6.1h-4.3z"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -16,11 +16,14 @@ enum class DashMode {
     BROWSER
 }
 
-/** The phone's tabs, in the order of the bottom bar. The Qur'an and car tabs exist only on the phone. */
+/**
+ * The phone's tabs, in the order of the bottom bar. Only Home is shared with the car screen.
+ * YouTube has no tab of its own: it sits at the top of the car tab.
+ */
 enum class PhoneTab {
     HOME,
     QURAN,
-    BROWSER,
+    DUA,
     CAR
 }
 
@@ -91,25 +94,15 @@ object DashBridgeController {
     }
 
     /** Home and YouTube are shared with the car; the other tabs leave the car screen as it is. */
+    /** Home takes the car home too; the other tabs exist only on the phone. */
     fun selectPhoneTab(tab: PhoneTab) {
-        when (tab) {
-            PhoneTab.HOME -> setMode(DashMode.HOME)
-            PhoneTab.BROWSER -> setMode(DashMode.BROWSER)
-            PhoneTab.QURAN, PhoneTab.CAR -> _uiState.update { it.copy(phoneTab = tab, statusBanner = null) }
-        }
-        if (tab == PhoneTab.HOME) _uiState.update { it.copy(phoneTab = PhoneTab.HOME) }
+        if (tab == PhoneTab.HOME) setMode(DashMode.HOME)
+        _uiState.update { it.copy(phoneTab = tab, statusBanner = null) }
     }
 
+    /** Changes what the car shows. The phone stays on the tab it is on. */
     fun setMode(mode: DashMode) {
-        _uiState.update {
-            // The car going home must not pull the phone off a tab the car does not have.
-            val phoneTab = when {
-                mode == DashMode.BROWSER -> PhoneTab.BROWSER
-                it.phoneTab == PhoneTab.BROWSER -> PhoneTab.HOME
-                else -> it.phoneTab
-            }
-            it.copy(mode = mode, phoneTab = phoneTab, statusBanner = null)
-        }
+        _uiState.update { it.copy(mode = mode, statusBanner = null) }
     }
 
     /** Records where the page has gone by itself. */
@@ -128,7 +121,9 @@ object DashBridgeController {
         }
         prefs?.lastUrl = url
         _uiState.update {
-            it.copy(mode = DashMode.BROWSER, phoneTab = PhoneTab.BROWSER, currentUrl = url, statusBanner = banner)
+            // With no car the phone is the screen, so it goes to where YouTube is.
+            val phoneTab = if (it.isCarConnected) it.phoneTab else PhoneTab.CAR
+            it.copy(mode = DashMode.BROWSER, phoneTab = phoneTab, currentUrl = url, statusBanner = banner)
         }
         _urlNavigationRequests.tryEmit(url)
     }

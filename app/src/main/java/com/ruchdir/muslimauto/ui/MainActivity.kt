@@ -1,7 +1,13 @@
 package com.ruchdir.muslimauto.ui
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DrawerState
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -211,7 +217,7 @@ class MainActivity : ComponentActivity() {
             ?: return
         val link = Regex("""https?://\S+""").find(shared)?.value ?: return
         if (DashBridgeController.isAllowedUrl(link)) {
-            DashBridgeController.selectPhoneTab(PhoneTab.BROWSER)
+            DashBridgeController.selectPhoneTab(PhoneTab.CAR)
             DashBridgeController.requestLoadUrl(link)
         }
     }
@@ -566,114 +572,158 @@ private fun MuslimAutoCompanionScreen() {
         }
     }
 
-    Scaffold(
+    val isThai = uiState.language == AppLanguage.TH
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val micButton: @Composable () -> Unit = {
+        VoiceMicButton(
+            isListening = voiceState.phase == VoicePhase.LISTENING,
+            isWakeArmed = wakeState.isListening,
+            isThai = isThai,
+            onClick = triggerVoiceCommand
+        )
+    }
+    // Leaving Home by voice or a shared link must not leave the menu lying open over another tab.
+    LaunchedEffect(uiState.phoneTab) {
+        if (uiState.phoneTab != PhoneTab.HOME) drawerState.close()
+    }
+    val openFromMenu: (() -> Unit) -> Unit = { action ->
+        coroutineScope.launch { drawerState.close() }
+        action()
+    }
+
+    ModalNavigationDrawer(
         // The full-screen browser covers this, so a screen reader should not reach it.
         modifier = if (isPhoneFullscreen) Modifier.clearAndSetSemantics {} else Modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            MinimalBottomAppBar(
-                activeTab = uiState.phoneTab,
+        drawerState = drawerState,
+        // Opened only by its button, so that swiping along the Du'a names does not pull it out.
+        gesturesEnabled = drawerState.isOpen,
+        drawerContent = {
+            PhoneMenuDrawer(
+                drawerState = drawerState,
                 strings = strings,
-                isThai = uiState.language == AppLanguage.TH,
-                onSelectTab = { selected ->
-                    DashBridgeController.selectPhoneTab(selected)
-                }
+                isThai = isThai,
+                onSwitchLanguage = {
+                    DashBridgeController.setLanguage(if (isThai) AppLanguage.EN else AppLanguage.TH)
+                },
+                onOpenSettings = { openFromMenu { showSettingsSheet = true } },
+                onOpenCarGuide = { openFromMenu { DashBridgeController.selectPhoneTab(PhoneTab.CAR) } }
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .imePadding()
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            TopStatusBar(
-                uiState = uiState,
-                strings = strings,
-                isVoiceListening = voiceState.phase == VoicePhase.LISTENING,
-                isWakeArmed = wakeState.isListening,
-                onTriggerVoice = triggerVoiceCommand,
-                onOpenHelp = { DashBridgeController.selectPhoneTab(PhoneTab.CAR) },
-                onOpenSettings = { showSettingsSheet = true }
-            )
-
-            uiState.statusBanner?.let { banner ->
-                StatusAlertBanner(
-                    banner = banner,
+    ) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                MinimalBottomAppBar(
+                    activeTab = uiState.phoneTab,
                     strings = strings,
-                    onDismiss = { DashBridgeController.setStatusBanner(null) }
+                    isThai = isThai,
+                    onSelectTab = { selected ->
+                        DashBridgeController.selectPhoneTab(selected)
+                    }
                 )
             }
-
-            Box(
+        ) { innerPadding ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                when (uiState.phoneTab) {
-                    PhoneTab.HOME -> {
-                        HomeLandingWorkspace(
-                            uiState = uiState,
-                            strings = strings,
-                            onRequestLocationAndRefresh = {
-                                if (AmbientDashboardRepository.hasLocationPermission(context)) {
-                                    coroutineScope.launch {
-                                        AmbientDashboardRepository.refresh(
-                                            context,
-                                            uiState.language == AppLanguage.TH
+                // Each tab has its own top bar, with the microphone always at the end of it.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
+                    when (uiState.phoneTab) {
+                        PhoneTab.HOME -> Column(modifier = Modifier.fillMaxSize()) {
+                            PhoneTopBar(
+                                title = strings.appTitle,
+                                leading = {
+                                    IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Menu,
+                                            contentDescription = if (isThai) "เมนู" else "Menu",
+                                            tint = MaterialTheme.colorScheme.onBackground
                                         )
                                     }
-                                } else {
-                                    locationPermissionLauncher.launch(
-                                        arrayOf(
-                                            Manifest.permission.ACCESS_COARSE_LOCATION,
-                                            Manifest.permission.ACCESS_FINE_LOCATION
-                                        )
-                                    )
-                                }
-                            },
-                            onRefreshOnly = {
-                                coroutineScope.launch {
-                                    AmbientDashboardRepository.refresh(
-                                        context,
-                                        uiState.language == AppLanguage.TH
-                                    )
-                                }
+                                },
+                                actions = micButton
+                            )
+                            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                                HomeLandingWorkspace(
+                                    uiState = uiState,
+                                    strings = strings,
+                                    onRequestLocationAndRefresh = {
+                                        if (AmbientDashboardRepository.hasLocationPermission(context)) {
+                                            coroutineScope.launch {
+                                                AmbientDashboardRepository.refresh(
+                                                    context,
+                                                    uiState.language == AppLanguage.TH
+                                                )
+                                            }
+                                        } else {
+                                            locationPermissionLauncher.launch(
+                                                arrayOf(
+                                                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                                )
+                                            )
+                                        }
+                                    },
+                                    onRefreshOnly = {
+                                        coroutineScope.launch {
+                                            AmbientDashboardRepository.refresh(
+                                                context,
+                                                uiState.language == AppLanguage.TH
+                                            )
+                                        }
+                                    }
+                                )
                             }
-                        )
-                    }
+                        }
 
-                    PhoneTab.QURAN -> QuranWorkspace(
-                        uiState = uiState,
-                        strings = strings,
-                        isKaraokeOpen = isKaraokeOpen,
-                        onKaraokeOpenChange = { isKaraokeOpen = it }
-                    )
-
-                    PhoneTab.CAR -> CarScreenWorkspace(
-                        strings = strings,
-                        isThai = uiState.language == AppLanguage.TH
-                    )
-
-                    PhoneTab.BROWSER -> {
-                        YouTubeWorkspace(
+                        PhoneTab.QURAN -> QuranWorkspace(
                             uiState = uiState,
                             strings = strings,
-                            onOpen = { typed ->
-                                DashBridgeController.requestLoadUrl(typed)
-                                if (!uiState.isCarConnected) {
-                                    isPhoneFullscreen = true
-                                }
-                            },
-                            onOpenFullscreen = { isPhoneFullscreen = true },
-                            onOpenYtActivate = {
-                                openInChromeCustomTab(context, DashBridgeController.YOUTUBE_ACTIVATE_URL)
-                            }
+                            isKaraokeOpen = isKaraokeOpen,
+                            onKaraokeOpenChange = { isKaraokeOpen = it },
+                            topBarEnd = micButton
                         )
+
+                        PhoneTab.DUA -> DuaWorkspace(language = uiState.language, topBarEnd = micButton)
+
+                        PhoneTab.CAR -> Column(modifier = Modifier.fillMaxSize()) {
+                            PhoneTopBar(title = if (isThai) "จอรถ" else "Car screen", actions = micButton)
+                            CarScreenWorkspace(
+                                uiState = uiState,
+                                strings = strings,
+                                modifier = Modifier.weight(1f),
+                                onOpenYouTube = { typed ->
+                                    DashBridgeController.requestLoadUrl(typed)
+                                    if (!uiState.isCarConnected) {
+                                        isPhoneFullscreen = true
+                                    }
+                                },
+                                onOpenFullscreen = { isPhoneFullscreen = true },
+                                onOpenYtActivate = {
+                                    openInChromeCustomTab(context, DashBridgeController.YOUTUBE_ACTIVATE_URL)
+                                }
+                            )
+                        }
                     }
+                }
+
+                // Under the page, so that it never pushes a top bar down.
+                uiState.statusBanner?.let { banner ->
+                    StatusAlertBanner(
+                        banner = banner,
+                        strings = strings,
+                        onDismiss = { DashBridgeController.setStatusBanner(null) }
+                    )
                 }
             }
         }
@@ -854,150 +904,54 @@ private fun detachFromParent(view: View) {
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** What is used now and then: the language, the settings and how to set up the car. */
 @Composable
-private fun TopStatusBar(
-    uiState: DashBridgeUiState,
+private fun PhoneMenuDrawer(
+    drawerState: DrawerState,
     strings: AppStrings,
-    isVoiceListening: Boolean,
-    isWakeArmed: Boolean,
-    onTriggerVoice: () -> Unit,
-    onOpenHelp: () -> Unit,
-    onOpenSettings: () -> Unit
+    isThai: Boolean,
+    onSwitchLanguage: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenCarGuide: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+    ModalDrawerSheet(
+        drawerState = drawerState,
+        modifier = Modifier.width(300.dp),
+        drawerContainerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = strings.appTitle,
-                modifier = Modifier.align(Alignment.CenterVertically).semantics { heading() },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1
+                color = MaterialTheme.colorScheme.onBackground
             )
-            Row(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = if (uiState.language == AppLanguage.TH) "Switch to English" else "เปลี่ยนเป็นภาษาไทย"
-                        ) {
-                            val next = if (uiState.language == AppLanguage.TH) {
-                                AppLanguage.EN
-                            } else {
-                                AppLanguage.TH
-                            }
-                            DashBridgeController.setLanguage(next)
-                        },
-                    shape = RoundedCornerShape(8.dp),
-                    color = MuslimAutoColors.SurfaceBase,
-                    border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
-                ) {
-                    Text(
-                        text = if (uiState.language == AppLanguage.TH) "TH / EN" else "EN / TH",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
-                    )
-                }
-
-                IconButton(
-                    onClick = onTriggerVoice,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.size(34.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    when {
-                                        isVoiceListening -> MuslimAutoColors.AccentCyan
-                                        isWakeArmed -> MuslimAutoColors.StatusGreen.copy(alpha = 0.18f)
-                                        else -> Color.Transparent
-                                    }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_car_mic),
-                                contentDescription = if (uiState.language == AppLanguage.TH) "สั่งงานด้วยเสียง" else "Voice Command",
-                                tint = when {
-                                    isVoiceListening -> MuslimAutoColors.OnAccent
-                                    isWakeArmed -> MuslimAutoColors.StatusGreen
-                                    else -> MuslimAutoColors.AccentCyan
-                                },
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        if (isWakeArmed && !isVoiceListening) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(2.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(MuslimAutoColors.StatusGreen)
-                            )
-                        }
-                    }
-                }
-                IconButton(
-                    onClick = onOpenHelp,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = strings.androidAutoGuideLabel,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier.size(40.dp)
-                ) {
+            NavigationDrawerItem(
+                label = { Text(if (isThai) "Switch to English" else "เปลี่ยนเป็นภาษาไทย") },
+                icon = { Icon(Icons.Rounded.Language, contentDescription = null) },
+                selected = false,
+                onClick = onSwitchLanguage
+            )
+            NavigationDrawerItem(
+                label = { Text(strings.settingsContentDesc) },
+                icon = {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_nav_settings),
-                        contentDescription = strings.settingsContentDesc,
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(21.dp)
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp)
                     )
-                }
-            }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.DirectionsCar,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = if (uiState.isCarConnected) {
-                    MuslimAutoColors.StatusGreen
-                } else {
-                    MuslimAutoColors.TextSecondary
-                }
-            )
-            Text(
-                text = if (uiState.isCarConnected) {
-                    strings.carConnectedFmt(uiState.carSurfaceWidth, uiState.carSurfaceHeight)
-                } else {
-                    strings.carDisconnected
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MuslimAutoColors.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                selected = false,
+                onClick = onOpenSettings
+            )
+            NavigationDrawerItem(
+                label = { Text(strings.androidAutoGuideLabel) },
+                icon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+                selected = false,
+                onClick = onOpenCarGuide
             )
         }
     }
@@ -1173,7 +1127,7 @@ private fun MinimalBottomAppBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(64.dp)
+                    .heightIn(min = 64.dp)
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
@@ -1195,12 +1149,12 @@ private fun MinimalBottomAppBar(
                     onClick = { onSelectTab(PhoneTab.QURAN) }
                 )
                 MinimalNavItem(
-                    iconRes = R.drawable.ic_nav_youtube,
-                    label = "YouTube",
-                    selected = activeTab == PhoneTab.BROWSER,
+                    iconRes = R.drawable.ic_nav_dua,
+                    label = if (isThai) "ดุอาอ์" else "Du'a",
+                    selected = activeTab == PhoneTab.DUA,
                     showStatusDot = false,
                     modifier = Modifier.weight(1f),
-                    onClick = { onSelectTab(PhoneTab.BROWSER) }
+                    onClick = { onSelectTab(PhoneTab.DUA) }
                 )
                 MinimalNavItem(
                     iconRes = R.drawable.ic_nav_car,
@@ -1269,7 +1223,8 @@ private fun MinimalNavItem(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = tintColor,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -1319,7 +1274,7 @@ private fun StatusAlertBanner(
 
 /** Collapsed by default: only needed when Google refuses to sign in inside the app. */
 @Composable
-private fun YouTubeWorkspace(
+private fun YouTubeSection(
     uiState: DashBridgeUiState,
     strings: AppStrings,
     onOpen: (String) -> Unit,
@@ -1334,11 +1289,14 @@ private fun YouTubeWorkspace(
         onOpen(query)
     }
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Text(
+            text = "YouTube",
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium
+        )
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -2851,23 +2809,71 @@ private fun SettingsPageContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-/** The car tab: whether the car can see the app, and what to set so that it does. Phone only. */
+/** The car tab: YouTube for the car, then what to set so that the car can see the app. Phone only. */
 @Composable
-private fun CarScreenWorkspace(strings: AppStrings, isThai: Boolean) {
+private fun CarScreenWorkspace(
+    uiState: DashBridgeUiState,
+    strings: AppStrings,
+    modifier: Modifier = Modifier,
+    onOpenYouTube: (String) -> Unit,
+    onOpenFullscreen: () -> Unit,
+    onOpenYtActivate: () -> Unit
+) {
     val context = LocalContext.current
+    val isThai = uiState.language == AppLanguage.TH
     var isBatteryUnrestricted by remember { mutableStateOf(isMuslimAutoBatteryUnrestricted(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         isBatteryUnrestricted = isMuslimAutoBatteryUnrestricted(context)
     }
-    AndroidAutoHelpBody(
-        strings = strings,
-        isThai = isThai,
-        isBatteryUnrestricted = isBatteryUnrestricted,
-        onOpenMuslimAutoBatterySettings = { openMuslimAutoAppDetails(context) },
-        onOpenAndroidAuto = { openAndroidAuto(context) },
-        onOpenAndroidAutoDetails = { openAndroidAutoAppDetails(context) }
-    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        CarConnectionLine(uiState = uiState, strings = strings)
+        YouTubeSection(
+            uiState = uiState,
+            strings = strings,
+            onOpen = onOpenYouTube,
+            onOpenFullscreen = onOpenFullscreen,
+            onOpenYtActivate = onOpenYtActivate
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        AndroidAutoHelpBody(
+            strings = strings,
+            isThai = isThai,
+            isBatteryUnrestricted = isBatteryUnrestricted,
+            onOpenMuslimAutoBatterySettings = { openMuslimAutoAppDetails(context) },
+            onOpenAndroidAuto = { openAndroidAuto(context) },
+            onOpenAndroidAutoDetails = { openAndroidAutoAppDetails(context) }
+        )
+    }
+}
+
+@Composable
+private fun CarConnectionLine(uiState: DashBridgeUiState, strings: AppStrings) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.DirectionsCar,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = if (uiState.isCarConnected) MuslimAutoColors.StatusGreen else MuslimAutoColors.TextSecondary
+        )
+        Text(
+            text = if (uiState.isCarConnected) {
+                strings.carConnectedFmt(uiState.carSurfaceWidth, uiState.carSurfaceHeight)
+            } else {
+                strings.carDisconnected
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MuslimAutoColors.TextSecondary
+        )
+    }
 }
 
 @Composable
@@ -2880,10 +2886,7 @@ private fun AndroidAutoHelpBody(
     onOpenAndroidAutoDetails: () -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = 8.dp, bottom = 24.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(

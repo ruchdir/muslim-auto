@@ -8,9 +8,9 @@ class PhoneTabTest {
     private val state get() = DashBridgeController.uiState.value
 
     @Test
-    fun theQuranAndCarTabsLeaveTheCarScreenAsItIs() {
-        DashBridgeController.selectPhoneTab(PhoneTab.BROWSER)
-        for (tab in listOf(PhoneTab.QURAN, PhoneTab.CAR)) {
+    fun onlyHomeTakesTheCarScreenWithIt() {
+        DashBridgeController.setMode(DashMode.BROWSER)
+        for (tab in listOf(PhoneTab.QURAN, PhoneTab.DUA, PhoneTab.CAR)) {
             DashBridgeController.selectPhoneTab(tab)
             assertEquals(tab, state.phoneTab)
             assertEquals(DashMode.BROWSER, state.mode)
@@ -21,14 +21,23 @@ class PhoneTabTest {
     }
 
     @Test
-    fun theCarGoingHomeDoesNotPullThePhoneOffItsOwnTabs() {
-        DashBridgeController.selectPhoneTab(PhoneTab.QURAN)
+    fun theCarChangingScreensDoesNotMoveThePhone() {
+        DashBridgeController.selectPhoneTab(PhoneTab.DUA)
+        DashBridgeController.setMode(DashMode.BROWSER)
+        assertEquals(PhoneTab.DUA, state.phoneTab)
         DashBridgeController.setMode(DashMode.HOME)
+        assertEquals(PhoneTab.DUA, state.phoneTab)
+    }
+
+    @Test
+    fun openingYouTubeShowsTheCarTabOnlyWhenThereIsNoCar() {
+        DashBridgeController.selectPhoneTab(PhoneTab.QURAN)
+        DashBridgeController.setCarSurfaceState(connected = true, width = 1280, height = 720)
+        DashBridgeController.requestLoadUrl("https://m.youtube.com")
         assertEquals(PhoneTab.QURAN, state.phoneTab)
 
-        DashBridgeController.setMode(DashMode.BROWSER)
-        assertEquals(PhoneTab.BROWSER, state.phoneTab)
-        DashBridgeController.setMode(DashMode.HOME)
-        assertEquals(PhoneTab.HOME, state.phoneTab)
+        DashBridgeController.setCarSurfaceState(connected = false)
+        DashBridgeController.requestLoadUrl("https://m.youtube.com")
+        assertEquals(PhoneTab.CAR, state.phoneTab)
     }
 }

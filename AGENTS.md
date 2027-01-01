@@ -68,7 +68,7 @@ app/src/main/assets/   Qur'an text, Adhan and Du'a recordings, Tafsir
 ### G. Phone UI and Updates
 - Full-screen phone pages use `ActivityOverlay`, not a `Dialog`. Effects that act on a page's contents belong inside the page.
 - Unauthenticated GitHub Releases update checks handle `404` by opening the releases page. Do not put a GitHub token in the app.
-- The phone's bottom bar is Home, Qur'an, YouTube, Car screen (`PhoneTab`). Qur'an and Car screen exist only on the phone: selecting them must not change what the car shows, and the car going home must not move the phone off them. Home order: prayer, Qibla, daily Ayah, Du'a, nearby places, weather.
+- The phone's bottom bar is Home, Qur'an, Du'a, Car screen (`PhoneTab`). Each tab has its own top bar (`PhoneTopBar`) whose only shared button is the microphone; language, settings and the car guide are in Home's drawer. YouTube has no phone tab: it is at the top of the Car screen tab. Only selecting Home changes what the car shows; the car changing screens must not move the phone, except that opening a YouTube address with no car connected goes to the Car screen tab. Home order: prayer, Qibla, daily Ayah, Du'a, nearby places, weather.
 - "Show on the car screen" (`update/CarListing`, `ui/CarListingCard`, on the Car screen tab) asks the system installer to install the app's own APK again, naming Google Play, so Android Auto lists it. Only ever this app's APK, only on a button press, confirmed in the system's window. Not yet verified on a phone; keep the KingInstaller instructions until it is.
 
 ## 4. Build, Install and Test
