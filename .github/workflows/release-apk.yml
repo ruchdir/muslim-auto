@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build and publish (e.g. v0.0.1)"
+        description: "Release tag to build and publish (e.g. v0.0.2)"
         required: true
-        default: "v0.0.1"
+        default: "v0.0.2"
 
 permissions:
   contents: write
@@ -88,12 +88,17 @@ jobs:
           Prayer times, Qur'an, Du'a and YouTube for Android Auto. Android 10 or newer.
 
           ### What's New in \`${TAG}\`
-          - First release: the Muslim features and YouTube, split out into their own app.
+          - The phone has a Qur'an tab, with all 114 Surahs straight away.
+          - A Car screen tab: whether Android Auto can see the app, how to set it up, and the experimental "Show on the car screen" button.
+          - Home shows the daily Ayah and Du'a before nearby places.
 
           ### Download
           | File | Size | SHA-256 |
           | --- | --- | --- |
           | \`${APK}\` | \`${MB} MB\` | \`${SHA}\` |
+
+          ### Updating
+          Install over the old version the same way as below. Do not uninstall it: your settings are kept.
 
           ### Install on Android Auto (no root)
           - Thai step-by-step guide: https://ruchdir.github.io/muslim-auto/#install
