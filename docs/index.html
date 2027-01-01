@@ -78,7 +78,7 @@
   .notes p { margin-bottom: 12px; max-width: 44em; }
   footer { margin-top: 72px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); }
   @media (max-width: 980px) {
-    .layout { grid-template-columns: 1fr; gap: 0; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .sidebar { order: -1; position: sticky; top: 0; z-index: 10; background: rgba(11, 37, 38, 0.94); backdrop-filter: blur(8px); margin: 0 -20px 24px; padding: 10px 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .toc { border-left: 0; padding: 0; display: flex; align-items: center; gap: 14px; overflow-x: auto; scrollbar-width: none; }
     .toc::-webkit-scrollbar { display: none; }
