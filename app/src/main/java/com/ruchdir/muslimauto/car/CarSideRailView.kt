@@ -252,24 +252,30 @@ class CarSideRailView(
             val edge = glassInset()
             LayerDrawable(
                 arrayOf(
-                    ColorDrawable(CarPalette.BACKGROUND),
+                    ColorDrawable(CarPalette.RAIL),
                     GlassBackdropDrawable(),
                     InsetDrawable(GlassDrawable(carDp(36).toFloat(), carDp(1) * 1.5f), edge)
                 )
             )
         } else {
-            ColorDrawable(CarPalette.BACKGROUND)
+            ColorDrawable(CarPalette.RAIL)
         }
         // An InsetDrawable would otherwise turn its insets into padding.
         applyPadding()
 
-        val restColor = if (glass) CarPalette.SELECTED_CONTENT else CarPalette.ITEM
+        val restColor = if (glass) CarPalette.SELECTED_CONTENT else CarPalette.MUTED
         items.forEach { (entry, item) ->
             val selected = entry == active
-            val color = if (selected) CarPalette.SELECTED_CONTENT else restColor
+            val color = when {
+                !selected -> restColor
+                glass -> CarPalette.SELECTED_CONTENT
+                else -> CarPalette.HIGHLIGHT
+            }
+            // On the plain menu the one in use is told by its colour and its short brass rule.
             item.view.background = when {
-                selected -> selectedPill(glass)
-                else -> null
+                !selected -> null
+                glass -> selectedPill(true)
+                else -> selectedRule()
             }
             item.view.isSelected = selected
             // Back is red wherever it is, so the way out of a page stands out.
@@ -281,7 +287,7 @@ class CarSideRailView(
         }
 
         swapButton.view.background =
-            if (glass) null else roundedFill(CarPalette.BACKGROUND, 20, CarPalette.OUTLINE)
+            if (glass) null else roundedFill(CarPalette.RAIL, 8, CarPalette.LINE)
         swapButton.icon.setColorFilter(restColor)
         swapButton.label.setTextColor(restColor)
         swapButton.label.text = when {
@@ -296,6 +302,11 @@ class CarSideRailView(
         closeButton.label.text = if (isThai) CarRailItem.BACK.thLabel else CarRailItem.BACK.enLabel
         closeButton.view.contentDescription = closeButton.label.text
     }
+
+    /** A mark under the entry, so the one in use does not rest on colour alone. */
+    private fun selectedRule() = LayerDrawable(
+        arrayOf(ColorDrawable(CarPalette.HIGHLIGHT), ColorDrawable(CarPalette.RAIL))
+    ).apply { setLayerInset(1, 0, 0, 0, carDp(2)) }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)

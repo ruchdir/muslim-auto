@@ -28,7 +28,9 @@ internal object CarPage {
     const val GAP = 8
     /** The smallest control in the car. */
     const val TOUCH = 56
-    const val TITLE_SP = 24f
+    const val TITLE_SP = 26f
+    /** Corners are barely rounded: lines and space do the grouping. */
+    const val CORNER = 8
     const val LABEL_SP = 17f
     /** The smallest text on a page. */
     const val SECONDARY_SP = 16f
@@ -40,7 +42,7 @@ internal object CarPage {
 internal fun Context.carFont(res: Int): Typeface = ResourcesCompat.getFont(this, res) ?: Typeface.DEFAULT
 
 internal fun Context.pageTitle(): TextView = TextView(this).apply {
-    typeface = carFont(R.font.ibm_plex_sans_thai_bold)
+    typeface = carFont(R.font.taviraj_light)
     setTextColor(CarPalette.TEXT)
     setTextSize(TypedValue.COMPLEX_UNIT_SP, CarPage.TITLE_SP)
     maxLines = 1
@@ -107,12 +109,12 @@ internal fun Context.pageHeader(title: TextView, actions: List<View>, subtitle: 
         }
     }
 
-/** A pill button. A choice that is on is filled light, everywhere. */
+/** A button. A choice that is on is filled brass, everywhere. */
 internal fun Context.carButton(label: String, onClick: () -> Unit): Button = Button(this).apply {
     text = label
     isAllCaps = false
     stateListAnimator = null
-    typeface = carFont(R.font.ibm_plex_sans_thai_semibold)
+    typeface = carFont(R.font.ibm_plex_sans_thai_medium)
     setTextSize(TypedValue.COMPLEX_UNIT_SP, CarPage.LABEL_SP)
     gravity = Gravity.CENTER
     maxLines = 1
@@ -127,14 +129,14 @@ internal fun Context.carButton(label: String, onClick: () -> Unit): Button = But
     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, carDp(CarPage.TOUCH))
 }
 
-/** A choice that is on is filled light; one that is off is a dark key. Redrawn only on change. */
+/** A choice that is on is filled brass; one that is off is outlined. Redrawn only on change. */
 internal fun styleChoice(button: TextView, selected: Boolean) {
     if (button.getTag(R.id.car_choice) == selected) return
     button.setTag(R.id.car_choice, selected)
     button.setTextColor(if (selected) CarPalette.ON_HIGHLIGHT else CarPalette.TEXT)
     button.background = button.roundedFill(
         if (selected) CarPalette.HIGHLIGHT else CarPalette.KEY,
-        CarPage.TOUCH / 2,
+        CarPage.CORNER,
         if (selected) null else CarPalette.OUTLINE
     )
     button.isSelected = selected

@@ -771,7 +771,7 @@ class CarSurfaceManager(
             window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
 
             rootContainer = FrameLayout(context).apply {
-                setBackgroundColor(Color.parseColor("#000000"))
+                setBackgroundColor(CarPalette.BACKGROUND)
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
@@ -866,7 +866,7 @@ class CarSurfaceManager(
             }
 
             carNightDimmerOverlay = View(context).apply {
-                setBackgroundColor(Color.parseColor("#000000"))
+                setBackgroundColor(CarPalette.BACKGROUND)
                 alpha = 0f
                 isClickable = false
                 isFocusable = false
@@ -1278,7 +1278,7 @@ class CarSurfaceManager(
 
             // Fullscreen Quran Reader Overlay inside Car Home
             homeQuranFullscreenOverlay = FrameLayout(context).apply {
-                setBackgroundColor(Color.parseColor("#000000"))
+                setBackgroundColor(CarPalette.BACKGROUND)
                 visibility = View.GONE
                 isClickable = true
                 isFocusable = true
@@ -1379,9 +1379,9 @@ class CarSurfaceManager(
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(20), dp(18), dp(20), dp(18))
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#0E0E10"))
+                    setColor(CarPalette.CARD)
                     cornerRadius = dp(18).toFloat()
-                    setStroke(dp(1), Color.parseColor("#222226"))
+                    setStroke(dp(1), CarPalette.LINE)
                 }
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1395,7 +1395,7 @@ class CarSurfaceManager(
                 textAlignment = View.TEXT_ALIGNMENT_GRAVITY
                 gravity = Gravity.RIGHT
                 textDirection = View.TEXT_DIRECTION_RTL
-                setTextColor(Color.parseColor("#E4E4E8"))
+                setTextColor(CarPalette.TEXT)
                 setLineSpacing(dp(5).toFloat(), 1.18f)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1407,11 +1407,11 @@ class CarSurfaceManager(
             homeQuranFullTranslationText = TextView(context).apply {
                 textSize = 20f
                 typeface = fontRegular
-                setTextColor(Color.parseColor("#E4E4E8"))
+                setTextColor(CarPalette.TEXT)
                 setLineSpacing(dp(4).toFloat(), 1.18f)
             }
             val wordsDivider = View(context).apply {
-                setBackgroundColor(Color.parseColor("#1B1B1F"))
+                setBackgroundColor(CarPalette.KEY)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dp(1)
@@ -1423,7 +1423,7 @@ class CarSurfaceManager(
             homeQuranFullWordsTitleText = TextView(context).apply {
                 textSize = 17f
                 typeface = fontBold
-                setTextColor(Color.parseColor("#E4E4E8"))
+                setTextColor(CarPalette.TEXT)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1449,7 +1449,7 @@ class CarSurfaceManager(
                 }
             }
             val tafsirDivider = View(context).apply {
-                setBackgroundColor(Color.parseColor("#1B1B1F"))
+                setBackgroundColor(CarPalette.KEY)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dp(1)
@@ -1461,7 +1461,7 @@ class CarSurfaceManager(
             homeQuranFullTafsirTitleText = TextView(context).apply {
                 textSize = 17f
                 typeface = fontBold
-                setTextColor(Color.parseColor("#B4B5BB"))
+                setTextColor(CarPalette.HIGHLIGHT)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1472,7 +1472,7 @@ class CarSurfaceManager(
             homeQuranFullTafsirText = TextView(context).apply {
                 textSize = 18.5f
                 typeface = fontRegular
-                setTextColor(Color.parseColor("#C9C9CF"))
+                setTextColor(CarPalette.ITEM)
                 setLineSpacing(dp(5).toFloat(), 1.25f)
             }
             homeCarTafsirRetryBtn = context.carButton("ลองโหลดใหม่") {
@@ -1565,7 +1565,7 @@ class CarSurfaceManager(
 
             // Car-Relative Heading-Up Qibla Radar Overlay
             homeQiblaOverlay = FrameLayout(context).apply {
-                setBackgroundColor(Color.parseColor("#000000"))
+                setBackgroundColor(CarPalette.BACKGROUND)
                 visibility = View.GONE
                 isClickable = true
                 isFocusable = true
@@ -1581,9 +1581,9 @@ class CarSurfaceManager(
             }
             val qiblaRadarCard = FrameLayout(context).apply {
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#0E0E10"))
+                    setColor(CarPalette.CARD)
                     cornerRadius = dp(20).toFloat()
-                    setStroke(dp(1), Color.parseColor("#222226"))
+                    setStroke(dp(1), CarPalette.LINE)
                 }
                 layoutParams = LinearLayout.LayoutParams(
                     0,
@@ -1616,9 +1616,9 @@ class CarSurfaceManager(
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), dp(14), dp(16), dp(14))
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#0E0E10"))
+                    setColor(CarPalette.CARD)
                     cornerRadius = dp(16).toFloat()
-                    setStroke(dp(1), Color.parseColor("#3A3A41"))
+                    setStroke(dp(1), CarPalette.OUTLINE)
                 }
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1630,12 +1630,12 @@ class CarSurfaceManager(
             homeQiblaGuidanceText = TextView(context).apply {
                 textSize = 26f
                 typeface = fontBold
-                setTextColor(Color.parseColor("#B4B5BB"))
+                setTextColor(CarPalette.HIGHLIGHT)
             }
             homeQiblaMetaText = TextView(context).apply {
                 textSize = 16f
                 typeface = fontRegular
-                setTextColor(Color.parseColor("#C9C9CF"))
+                setTextColor(CarPalette.ITEM)
                 setPadding(0, dp(6), 0, 0)
             }
             guidanceCard.addView(homeQiblaGuidanceText)
@@ -1659,7 +1659,7 @@ class CarSurfaceManager(
             homeQiblaHintText = TextView(context).apply {
                 textSize = CarPage.SECONDARY_SP
                 typeface = fontRegular
-                setTextColor(Color.parseColor("#A1A1A8"))
+                setTextColor(CarPalette.MUTED)
                 setPadding(0, dp(8), 0, dp(8))
             }
 
@@ -1713,7 +1713,7 @@ class CarSurfaceManager(
             homeDuaTabsRow.addView(homeDuaRowTitle)
             homeDuaButtons.values.forEach { homeDuaTabsRow.addView(it) }
             homeDuaReader = CarDuaReaderView(context, fontAmiriRegular, fontRegular).apply {
-                background = roundedFill(CarPalette.CARD, 24, CarPalette.LINE)
+                background = roundedFill(CarPalette.CARD, CarPage.CORNER, CarPalette.LINE)
                 clipToOutline = true
             }
             fun choose(step: Int) {
@@ -1978,6 +1978,8 @@ class CarSurfaceManager(
             homeRail.setCompact(carLayoutCompact)
             if (::appRail.isInitialized) appRail.setCompact(carLayoutCompact)
             carHome.setCompact(carLayoutCompact)
+            carHome.setMirrored(carRailOnLeft)
+            if (::carSurahKaraokeOverlay.isInitialized) carSurahKaraokeOverlay.setMirrored(carRailOnLeft)
             carPrayer.setCompact(carLayoutCompact)
             if (::carTafsir.isInitialized) carTafsir.setShape(carLayoutCompact, carRailOnLeft)
             if (::carFavorites.isInitialized) carFavorites.setShape(carLayoutCompact, carRailOnLeft)
@@ -2264,7 +2266,7 @@ class CarSurfaceManager(
             val nowMinutes = now.hour * 60 + now.minute
             val next = AmbientDashboardRepository.findNextPrayer(entries, now.toLocalTime())
             val pill = next?.let { (entry, minutesLeft) ->
-                CarPrayerPill(
+                CarNextPrayer(
                     name = if (isThai) entry.key.thLabel else entry.key.enLabel,
                     countdown = CarPrayerTimesView.countdown(minutesLeft, isThai),
                     time = entry.timeText,
@@ -2278,7 +2280,7 @@ class CarSurfaceManager(
             } else {
                 if (isThai) "แตะเพื่อโหลด" else "Tap to load"
             }
-            carHome.bindPrayer(pill, emptyLabel)
+            carHome.bindPrayer(pill, emptyLabel, isThai)
 
             if (isCarPrayerOpen) {
                 carPrayer.bind(
@@ -2457,7 +2459,7 @@ class CarSurfaceManager(
                     text = if (isThai) "กำลังโหลดคำต่อคำ..." else "Loading word-by-word..."
                     textSize = 16f
                     typeface = fontRegular
-                    setTextColor(Color.parseColor("#A1A1A8"))
+                    setTextColor(CarPalette.MUTED)
                 }
                 homeQuranFullWordsContainer.addView(loadingText)
                 return
@@ -2493,9 +2495,9 @@ class CarSurfaceManager(
                     gravity = Gravity.END
                     setPadding(dp(12), dp(8), dp(12), dp(8))
                     background = GradientDrawable().apply {
-                        setColor(Color.parseColor("#0E0E10"))
+                        setColor(CarPalette.CARD)
                         cornerRadius = dp(12).toFloat()
-                        setStroke(dp(1), Color.parseColor("#1B1B1F"))
+                        setStroke(dp(1), CarPalette.KEY)
                     }
                 }
                 val arTxt = TextView(context).apply {
@@ -2506,7 +2508,7 @@ class CarSurfaceManager(
                     textAlignment = View.TEXT_ALIGNMENT_GRAVITY
                     gravity = Gravity.RIGHT
                     textDirection = View.TEXT_DIRECTION_RTL
-                    setTextColor(Color.parseColor("#E4E4E8"))
+                    setTextColor(CarPalette.TEXT)
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2517,14 +2519,14 @@ class CarSurfaceManager(
                     textSize = 16f
                     typeface = fontRegular
                     gravity = Gravity.CENTER
-                    setTextColor(Color.parseColor("#B4B5BB"))
+                    setTextColor(CarPalette.HIGHLIGHT)
                 }
                 val meanTxt = TextView(context).apply {
                     text = word.translation
                     textSize = 16f
                     typeface = fontRegular
                     gravity = Gravity.CENTER
-                    setTextColor(Color.parseColor("#C9C9CF"))
+                    setTextColor(CarPalette.ITEM)
                 }
                 chip.addView(arTxt)
                 if (word.transliteration.isNotBlank()) chip.addView(trTxt)
@@ -2617,7 +2619,7 @@ class CarSurfaceManager(
             homeQiblaTitleText.showText(if (isThai) "ทิศกิบลัต" else "Qibla")
             homeQiblaGuidanceText.showText(QiblaHeadingTracker.formatTurnGuidance(turnDeg, isThai))
             homeQiblaGuidanceText.setTextColor(
-                Color.parseColor(if (aligned) "#3A3A41" else "#B4B5BB")
+                Color.parseColor(if (aligned) "#3F6561" else "#C2A56D")
             )
             val srcText = when (headingState.source) {
                 HeadingSource.GPS_CAR_COURSE ->
@@ -2955,7 +2957,7 @@ class CarSurfaceManager(
                     val titleText = TextView(context).apply {
                         textSize = 17.5f
                         typeface = fontSemiBold
-                        setTextColor(Color.parseColor("#E4E4E8"))
+                        setTextColor(CarPalette.TEXT)
                         maxLines = 1
                         ellipsize = TextUtils.TruncateAt.END
                     }
@@ -2980,7 +2982,7 @@ class CarSurfaceManager(
                         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
                         gravity = Gravity.RIGHT
                         textDirection = View.TEXT_DIRECTION_RTL
-                        setTextColor(Color.parseColor("#E4E4E8"))
+                        setTextColor(CarPalette.TEXT)
                         setPadding(dp(8), 0, dp(10), 0)
                     }
                     val tafsirBtn = context.carButton("ตัฟซีร") {}.apply {
@@ -3434,8 +3436,8 @@ class CarSurfaceManager(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(22).toFloat()
-                    setColor(Color.parseColor("#F00E0E10"))
-                    setStroke(dp(2), Color.parseColor("#B4B5BB"))
+                    setColor(Color.parseColor("#F00F2D2E"))
+                    setStroke(dp(2), CarPalette.HIGHLIGHT)
                 }
                 elevation = dp(12).toFloat()
                 layoutParams = FrameLayout.LayoutParams(
@@ -3452,7 +3454,7 @@ class CarSurfaceManager(
 
             carPrayerAlertPill = TextView(context).apply {
                 text = "เวลาละหมาด"
-                setTextColor(Color.parseColor("#000000"))
+                setTextColor(CarPalette.BACKGROUND)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 typeface = fontBold
                 isSingleLine = true
@@ -3460,7 +3462,7 @@ class CarSurfaceManager(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(12).toFloat()
-                    setColor(Color.parseColor("#B4B5BB"))
+                    setColor(CarPalette.HIGHLIGHT)
                 }
             }
 
@@ -3476,7 +3478,7 @@ class CarSurfaceManager(
             }
 
             carPrayerAlertTitle = TextView(context).apply {
-                setTextColor(Color.parseColor("#E4E4E8"))
+                setTextColor(CarPalette.TEXT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                 typeface = fontSemiBold
                 isSingleLine = true
@@ -3484,7 +3486,7 @@ class CarSurfaceManager(
             }
 
             carPrayerAlertSub = TextView(context).apply {
-                setTextColor(Color.parseColor("#B4B5BB"))
+                setTextColor(CarPalette.HIGHLIGHT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 typeface = fontMedium
                 isSingleLine = true
@@ -3502,14 +3504,14 @@ class CarSurfaceManager(
                 minHeight = dp(56)
                 minimumHeight = dp(56)
                 setPadding(dp(12), dp(4), dp(12), dp(4))
-                setTextColor(Color.parseColor("#E4E4E8"))
+                setTextColor(CarPalette.TEXT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 typeface = fontSemiBold
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(28).toFloat()
-                    setColor(Color.parseColor("#29E4E4E8"))
-                    setStroke(dp(1), Color.parseColor("#44E4E4E8"))
+                    setColor(Color.parseColor("#29E8E4D8"))
+                    setStroke(dp(1), Color.parseColor("#44E8E4D8"))
                 }
                 setOnClickListener {
                     CarAutomationManager.dismissPrayerAlert()

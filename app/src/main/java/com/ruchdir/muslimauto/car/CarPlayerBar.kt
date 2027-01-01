@@ -1,6 +1,8 @@
 package com.ruchdir.muslimauto.car
 
 import android.content.Context
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -19,9 +21,7 @@ abstract class CarPlayerBar(context: Context) : LinearLayout(context) {
     protected var compact = false
     protected var mirrored = false
 
-    protected val titleText = context.pageTitle().apply {
-        typeface = context.carFont(R.font.ibm_plex_sans_thai_semibold)
-    }
+    protected val titleText = context.pageTitle()
     /** The title and anything a subclass puts under it. */
     protected val titles = LinearLayout(context).apply {
         orientation = VERTICAL
@@ -64,7 +64,10 @@ abstract class CarPlayerBar(context: Context) : LinearLayout(context) {
 
         removeAllViews()
         setPadding(carDp(if (compact) 6 else 14), 0, carDp(if (compact) 8 else 14), 0)
-        background = roundedFill(CarPalette.CARD, if (compact) 18 else 28, CarPalette.LINE)
+        // A hairline above, in place of a card round the bar.
+        background = LayerDrawable(
+            arrayOf(ColorDrawable(CarPalette.LINE), ColorDrawable(CarPalette.BACKGROUND))
+        ).apply { setLayerInset(1, 0, carDp(1), 0, 0) }
         minimumHeight = carDp(CarPage.barHeight(compact))
 
         titleText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, if (compact) 17f else 26f)
@@ -101,7 +104,7 @@ abstract class CarPlayerBar(context: Context) : LinearLayout(context) {
         if (mirrored) words.asReversed().forEach { addView(it) }
 
         playKey.setTextSize(TypedValue.COMPLEX_UNIT_DIP, if (compact) 17f else 24f)
-        playKey.background = roundedFill(CarPalette.HIGHLIGHT, 40)
+        playKey.background = roundedFill(CarPalette.HIGHLIGHT, CarPage.CORNER)
         drawPlayKey()
     }
 

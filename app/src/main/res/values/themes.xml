@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.DashBridge" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorBackground">#0B0E14</item>
-        <item name="android:statusBarColor">#0B0E14</item>
-        <item name="android:navigationBarColor">#0B0E14</item>
+        <item name="android:colorBackground">#0B2526</item>
+        <item name="android:statusBarColor">#0B2526</item>
+        <item name="android:navigationBarColor">#0B2526</item>
     </style>
 
     <!-- Accent colours Android Auto uses for its own buttons and cards, light and dark. -->

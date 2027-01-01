@@ -152,7 +152,6 @@ import kotlin.math.roundToInt
 fun HomeLandingWorkspace(
     uiState: DashBridgeUiState,
     strings: AppStrings,
-    reduceMotion: Boolean,
     onRequestLocationAndRefresh: () -> Unit,
     onRefreshOnly: () -> Unit,
 ) {
@@ -196,15 +195,29 @@ fun HomeLandingWorkspace(
     val dateFormatter = remember(isThai) {
         DateTimeFormatter.ofPattern("EEE d MMM yyyy", locale)
     }
-    val timeHm = remember(now) {
-        String.format(Locale.US, "%02d:%02d", now.hour, now.minute)
-    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        HomeHeader(
+            ambient = ambient,
+            strings = strings,
+            dateText = now.format(dateFormatter),
+            onLocationClick = onRequestLocationAndRefresh,
+            onRefreshClick = onRefreshOnly
+        )
+
+        PrayerDialPanel(
+            ambient = ambient,
+            strings = strings,
+            isThai = isThai,
+            currentTime = now.toLocalTime()
+        )
+
+        QiblaRow(ambient = ambient, isThai = isThai, onClick = { isQiblaDialogOpen = true })
+
         QuranSurahQuickTopBar(
             surahState = surahState,
             strings = strings,
@@ -213,25 +226,6 @@ fun HomeLandingWorkspace(
             onOpenKaraokeFullscreen = { isSurahKaraokeOpen = true },
             onRandomSurah = { QuranSurahRepository.playRandomAyah(context) },
             onTogglePlayStop = { QuranSurahRepository.togglePlayPauseHome(context) }
-        )
-
-        MuslimAutoDark {
-            HeroClockWeatherCard(
-                ambient = ambient,
-                strings = strings,
-                isThai = isThai,
-                reduceMotion = reduceMotion,
-                timeHm = timeHm,
-                dateText = now.format(dateFormatter),
-                onLocationClick = onRequestLocationAndRefresh,
-                onRefreshClick = onRefreshOnly
-            )
-        }
-
-
-        AirAndAtmosphereRow(
-            ambient = ambient,
-            strings = strings
         )
 
         PhoneSmartCockpitHub(
@@ -267,13 +261,7 @@ fun HomeLandingWorkspace(
             uiState = uiState
         )
 
-        PrayerTimesCard(
-            ambient = ambient,
-            strings = strings,
-            isThai = isThai,
-            currentTime = now.toLocalTime(),
-            onQiblaClick = { isQiblaDialogOpen = true }
-        )
+        WeatherPanel(ambient = ambient, strings = strings, isThai = isThai)
 
         ambient.errorMessage?.let { err ->
             Text(
@@ -465,7 +453,7 @@ private fun QuranSurahQuickTopBar(
     }
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(8.dp),
         color = if (playingSurah != null) MuslimAutoColors.SurfaceElevated else MuslimAutoColors.SurfaceBase,
         border = BorderStroke(
             1.dp,
@@ -583,7 +571,7 @@ private fun QuranDailyCard(
     val ayah = quranState.ayah
     val isBookmarked = quranState.isBookmarked()
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MuslimAutoColors.SurfaceBase,
         border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
     ) {
@@ -696,7 +684,7 @@ private fun QuranDailyCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MuslimAutoColors.SurfaceBase,
                 border = BorderStroke(1.dp, MuslimAutoColors.SurfaceInteractive)
             ) {
@@ -873,7 +861,7 @@ private fun QuranFullscreenDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MuslimAutoColors.SurfaceBase,
                 border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
             ) {
@@ -940,7 +928,7 @@ private fun QuranFullscreenDialog(
                                         quranState.words.forEach { word ->
                                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                                 Surface(
-                                                    shape = RoundedCornerShape(12.dp),
+                                                    shape = RoundedCornerShape(8.dp),
                                                     color = MuslimAutoColors.SurfaceBase,
                                                     border = BorderStroke(1.dp, MuslimAutoColors.SurfaceInteractive)
                                                 ) {
@@ -1077,7 +1065,7 @@ private fun QuranFullscreenDialog(
 
             // Thumb-zone bottom action dock (48dp+ touch targets)
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MuslimAutoColors.SurfaceElevated,
                 border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle),
                 modifier = Modifier.fillMaxWidth()
@@ -1144,7 +1132,7 @@ private fun QuranBookmarksDialog(
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle),
             modifier = Modifier
@@ -1195,7 +1183,7 @@ private fun QuranBookmarksDialog(
                     bookmarks.forEach { saved ->
                         val active = saved.verseKey == currentVerseKey
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(8.dp),
                             color = if (active) MuslimAutoColors.SurfaceElevated else MuslimAutoColors.SurfaceBase,
                             border = BorderStroke(
                                 1.dp,
@@ -1481,7 +1469,7 @@ internal fun QuranSurahsDialog(
                             items(surahState.recents, key = { it.surahNumber }) { recent ->
                                 val surah = surahState.surahs.firstOrNull { it.number == recent.surahNumber }
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(8.dp),
                                     color = MuslimAutoColors.SurfaceElevated,
                                     border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle),
                                     onClick = {
@@ -1554,7 +1542,7 @@ internal fun QuranSurahsDialog(
             // Sticky Pause/Continue + Seek Mini Player
             if (playingSurah != null) {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = MuslimAutoColors.SurfaceElevated,
                     border = BorderStroke(
                         1.dp,
@@ -1608,11 +1596,11 @@ internal fun QuranSurahsDialog(
                                 )
                             }
                             Surface(
-                                shape = RoundedCornerShape(50),
+                                shape = RoundedCornerShape(8.dp),
                                 color = MuslimAutoColors.AccentCyan.copy(alpha = 0.16f),
                                 border = BorderStroke(1.dp, MuslimAutoColors.AccentCyan.copy(alpha = 0.53f)),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .clickable(role = Role.Button, onClick = onOpenKaraokeFullscreen)
                             ) {
                                 Row(
@@ -1919,434 +1907,6 @@ private fun SurahListRowCard(
 }
 
 @Composable
-private fun HeroClockWeatherCard(
-    ambient: AmbientDashboardState,
-    strings: AppStrings,
-    isThai: Boolean,
-    reduceMotion: Boolean,
-    timeHm: String,
-    dateText: String,
-    onLocationClick: () -> Unit,
-    onRefreshClick: () -> Unit
-) {
-    val aqLevel = ambient.airQualityLevel()
-
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = Color(0xFF0E0E10),
-        border = BorderStroke(1.dp, Color(0x33E4E4E8))
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-            // Top location + GPS badge + Refresh action
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .heightIn(min = 40.dp)
-                        .clip(RoundedCornerShape(50))
-                        .clickable(role = Role.Button, onClick = onLocationClick),
-                    shape = RoundedCornerShape(50),
-                    color = Color(0xA6141417),
-                    border = BorderStroke(1.dp, Color(0x28E4E4E8))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val pinColor = when (ambient.locationSource) {
-                            LocationSourceKind.GPS -> MuslimAutoColors.StatusGreen
-                            LocationSourceKind.NETWORK_IP -> MuslimAutoColors.AccentCyan
-                            LocationSourceKind.DEFAULT_FALLBACK -> Color(0xFFB4B5BB)
-                        }
-                        Icon(
-                            imageVector = Icons.Rounded.LocationOn,
-                            contentDescription = ambient.locationLabel,
-                            tint = pinColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Column {
-                            Text(
-                                text = ambient.locationLabel,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MuslimAutoColors.TextPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            val sub = when {
-                                !ambient.hasLocationPermission -> strings.enableGpsHint
-                                ambient.locationSubLabel.isNotBlank() -> ambient.locationSubLabel
-                                else -> null
-                            }
-                            if (!sub.isNullOrBlank()) {
-                                Text(
-                                    text = sub,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (!ambient.hasLocationPermission) {
-                                        MuslimAutoColors.AccentCyan
-                                    } else {
-                                        MuslimAutoColors.TextSecondary
-                                    },
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                IconButton(
-                    onClick = onRefreshClick,
-                    modifier = Modifier.size(44.dp)
-                ) {
-                    if (ambient.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MuslimAutoColors.AccentCyan
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = strings.reloadLabel,
-                            tint = MuslimAutoColors.AccentCyan
-                        )
-                    }
-                }
-            }
-
-            // Clock + Date + Hijri Header
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = timeHm,
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = MuslimAutoFontFamily,
-                        color = MuslimAutoColors.TextPrimary,
-                        letterSpacing = (-1).sp
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = dateText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MuslimAutoColors.TextSecondary
-                    )
-                    if (ambient.hijriDateLabel.isNotBlank()) {
-                        Text(
-                            text = ambient.hijriDateLabel,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MuslimAutoColors.TextSecondary
-                        )
-                    }
-                }
-            }
-
-            // Temperature (Left) & Dust / PM2.5 right-aligned (Right) on the same row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(
-                    modifier = Modifier.weight(0.95f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = weatherIconFor(ambient.weatherCode),
-                            contentDescription = null,
-                            tint = weatherTintFor(ambient.weatherCode),
-                            modifier = Modifier.size(26.dp)
-                        )
-                        Text(
-                            text = ambient.temperatureC?.let { "${it.roundToInt()}°C" } ?: "--°",
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = MuslimAutoFontFamily,
-                            color = MuslimAutoColors.TextPrimary
-                        )
-                    }
-                    Text(
-                        text = AmbientDashboardRepository.weatherConditionLabel(ambient.weatherCode, isThai),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MuslimAutoColors.TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    val feels = ambient.feelsLikeC?.roundToInt()
-                    val hi = ambient.tempHighC?.roundToInt()
-                    val lo = ambient.tempLowC?.roundToInt()
-                    val subWeather = when {
-                        hi != null && lo != null && feels != null ->
-                            if (isThai) "รู้สึก $feels° · สูง $hi°/ต่ำ $lo°" else "Feels $feels° · $hi°/$lo°"
-                        hi != null && lo != null -> strings.hiLoFmt(hi, lo)
-                        feels != null -> strings.feelsLikeFmt(feels)
-                        else -> ""
-                    }
-                    if (subWeather.isNotBlank()) {
-                        Text(
-                            text = subWeather,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MuslimAutoColors.TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.weight(1.05f),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        text = "PM2.5 ${ambient.pm25?.let { String.format(Locale.US, "%.1f", it) } ?: "--"}",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                    Text(
-                        text = if (isThai) aqLevel.thLabel else aqLevel.enLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MuslimAutoColors.TextPrimary,
-                        textAlign = TextAlign.End
-                    )
-                    ambient.usAqi?.let {
-                        Text(
-                            text = "AQI $it",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MuslimAutoColors.TextSecondary
-                        )
-                    }
-                }
-            }
-        }
-    }
-    }
-}
-
-@Composable
-private fun AirAndAtmosphereRow(
-    ambient: AmbientDashboardState,
-    strings: AppStrings
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MuslimAutoColors.SurfaceBase,
-        border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WaterDrop,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = "${strings.humidityLabel} ${ambient.humidityPercent?.let { "$it%" } ?: "--"}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Air,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.TextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = "${strings.windLabel} ${ambient.windKmh?.let { "${it.roundToInt()} km/h" } ?: "--"}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                }
-            }
-
-        }
-    }
-}
-
-@Composable
-private fun PrayerTimesCard(
-    ambient: AmbientDashboardState,
-    strings: AppStrings,
-    isThai: Boolean,
-    currentTime: LocalTime,
-    onQiblaClick: () -> Unit
-) {
-    val nextPair = remember(ambient.prayerTimes, currentTime.hour, currentTime.minute) {
-        AmbientDashboardRepository.findNextPrayer(ambient.prayerTimes, currentTime)
-    }
-    val nowMin = currentTime.hour * 60 + currentTime.minute
-
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MuslimAutoColors.SurfaceBase,
-        border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Schedule,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = strings.prayerTimesTitle,
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                }
-
-                nextPair?.let { (entry, minsLeft) ->
-                    val hours = minsLeft / 60
-                    val mins = minsLeft % 60
-                    val countdown = if (hours > 0) {
-                        strings.countdownHrMinFmt(hours, mins)
-                    } else {
-                        strings.countdownMinFmt(mins)
-                    }
-                    val label = if (isThai) entry.key.thLabel else entry.key.enLabel
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MuslimAutoColors.AccentCyan.copy(alpha = 0.14f)
-                    ) {
-                        Text(
-                            text = "${strings.nextPrayerLabel}: $label · $countdown",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MuslimAutoColors.AccentCyan,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
-
-            val qiblaDeg = AmbientDashboardRepository.computeQiblaBearingDegrees(
-                ambient.latitude,
-                ambient.longitude
-            )
-            val qiblaLabel = AmbientDashboardRepository.formatQiblaLabel(
-                ambient.latitude,
-                ambient.longitude,
-                isThai
-            )
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MuslimAutoColors.SurfaceElevated,
-                border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button, onClick = onQiblaClick)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Explore,
-                        contentDescription = qiblaLabel,
-                        tint = MuslimAutoColors.TextSecondary,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .rotate((qiblaDeg - 45).toFloat())
-                    )
-                    Text(
-                        text = qiblaLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                    Text(
-                        text = if (isThai) "· แตะดูมุมจากหน้ารถ" else "· View Compass",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MuslimAutoColors.TextSecondary
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = MuslimAutoColors.TextSecondary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-
-            if (ambient.prayerTimes.isEmpty()) {
-                Text(
-                    text = if (ambient.isLoading) strings.refreshingLabel else "--:--",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MuslimAutoColors.TextSecondary
-                )
-            } else {
-                PrayerSolarChartCanvas(
-                    entries = ambient.prayerTimes,
-                    nextKey = nextPair?.first?.key,
-                    nowMinutes = nowMin,
-                    isThai = isThai,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(142.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun QiblaCompassDialog(
     ambient: AmbientDashboardState,
     strings: AppStrings,
@@ -2409,7 +1969,7 @@ private fun QiblaCompassDialog(
             }
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = if (aligned) MuslimAutoColors.SurfaceElevated else MuslimAutoColors.SurfaceBase,
                 border = BorderStroke(1.dp, if (aligned) MuslimAutoColors.StatusGreen else MuslimAutoColors.TextSecondary),
                 modifier = Modifier.fillMaxWidth()
@@ -2446,7 +2006,7 @@ private fun QiblaCompassDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MuslimAutoColors.SurfaceBase,
                 border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
             ) {
@@ -2530,7 +2090,7 @@ private fun DuaSectionCard(
     val isSpeaking = playingDuaId == selectedDua.id
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MuslimAutoColors.SurfaceBase,
         border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
     ) {
@@ -2604,7 +2164,7 @@ private fun DuaSectionCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MuslimAutoColors.SurfaceBase,
                 border = BorderStroke(1.dp, MuslimAutoColors.SurfaceInteractive)
             ) {
@@ -2641,21 +2201,4 @@ private fun DuaSectionCard(
             }
         }
     }
-}
-
-private fun weatherIconFor(code: Int): ImageVector = when {
-    code == 0 -> Icons.Rounded.WbSunny
-    code in listOf(1, 2, 3, 45, 48) -> Icons.Rounded.Cloud
-    code in listOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82) -> Icons.Rounded.WaterDrop
-    code in listOf(95, 96, 99) -> Icons.Rounded.Thunderstorm
-    else -> Icons.Rounded.WbSunny
-}
-
-@Composable
-private fun weatherTintFor(code: Int): Color = when {
-    code == 0 -> MuslimAutoColors.AccentCyan
-    code in listOf(1, 2, 3, 45, 48) -> MuslimAutoColors.TextSecondary
-    code in listOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82) -> MuslimAutoColors.AccentCyan
-    code in listOf(95, 96, 99) -> MuslimAutoColors.StatusRed
-    else -> MuslimAutoColors.AccentCyan
 }

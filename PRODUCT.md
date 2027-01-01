@@ -30,7 +30,8 @@ Prayer times, Qur'an and Du'a for the car, with nearby mosques and halal food, a
 ## Brand Commitments
 
 - Name: Muslim Auto.
-- Minimal black, grey and white. Gold marks the Qur'an word being recited.
+- The look of an astrolabe: deep petrol green, warm ivory and brass, hairlines in place of cards. The 24-hour prayer dial is the one figure it is known by. Brass marks what is on or next; a lighter gold marks the Qur'an word being recited.
+- Type: Taviraj for headings, Cormorant Garamond for large figures, IBM Plex Sans Thai for everything read, Amiri Quran for Arabic. All under the SIL Open Font License.
 
 ## Evidence on Hand
 

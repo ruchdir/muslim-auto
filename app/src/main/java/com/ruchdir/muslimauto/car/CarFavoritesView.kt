@@ -205,7 +205,7 @@ internal class CarFavoritesView(
         private fun newRow() = LinearLayout(context).apply {
             orientation = VERTICAL
             setPadding(carDp(14), carDp(10), carDp(14), carDp(10))
-            background = roundedFill(CarPalette.CARD, 14)
+            background = roundedFill(CarPalette.CARD, CarPage.CORNER)
             addView(text(CarPage.SECONDARY_SP, CarPalette.MUTED, textFace))
             addView(
                 text(34f, CarPalette.TEXT, arabicFace).apply {

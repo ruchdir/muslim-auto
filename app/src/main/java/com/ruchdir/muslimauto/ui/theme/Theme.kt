@@ -47,44 +47,44 @@ data class MuslimAutoPalette(
 
 /** Every text colour here reaches 4.5:1 on the surfaces of its own theme. */
 internal val DarkPalette = MuslimAutoPalette(
-    canvas = Color(0xFF000000),
-    surfaceBase = Color(0xFF0E0E10),
-    surfaceElevated = Color(0xFF141417),
-    surfaceInteractive = Color(0xFF1B1B1F),
-    borderSubtle = Color(0xFF222226),
-    borderStrong = Color(0xFFB4B5BB),
-    outline = Color(0xFF3A3A41),
-    textPrimary = Color(0xFFE4E4E8),
-    textItem = Color(0xFFC9C9CF),
-    textSecondary = Color(0xFFA1A1A8),
-    textFaint = Color(0xFF85858D),
-    // Primary neutral highlight in Black/Gray Dark Theme
-    accent = Color(0xFFB4B5BB),
-    onAccent = Color(0xFF000000),
-    statusGreen = Color(0xFF22C55E),
-    statusAmber = Color(0xFFF59E0B),
+    canvas = Color(0xFF0B2526),
+    surfaceBase = Color(0xFF0F2D2E),
+    surfaceElevated = Color(0xFF123233),
+    surfaceInteractive = Color(0xFF17393A),
+    borderSubtle = Color(0xFF2F5250),
+    borderStrong = Color(0xFFAFC3BD),
+    outline = Color(0xFF3F6561),
+    textPrimary = Color(0xFFE8E4D8),
+    textItem = Color(0xFFCFD6CD),
+    textSecondary = Color(0xFFAFC3BD),
+    textFaint = Color(0xFF93ACA5),
+    // Brass: what is on, next or being recited.
+    accent = Color(0xFFC2A56D),
+    onAccent = Color(0xFF071A1B),
+    statusGreen = Color(0xFF4ADE80),
+    statusAmber = Color(0xFFFBBF24),
     statusRed = Color(0xFFF87171),
-    gold = Color(0xFFD4AF37)
+    gold = Color(0xFFE6C47E)
 )
 
 internal val LightPalette = MuslimAutoPalette(
-    canvas = Color(0xFFF4F4F5),
+    canvas = Color(0xFFEDF2F0),
     surfaceBase = Color(0xFFFFFFFF),
-    surfaceElevated = Color(0xFFEFEFF1),
-    surfaceInteractive = Color(0xFFE4E4E7),
-    borderSubtle = Color(0xFFD4D4D8),
-    borderStrong = Color(0xFF52525B),
-    outline = Color(0xFFA1A1AA),
-    textPrimary = Color(0xFF18181B),
-    textItem = Color(0xFF3F3F46),
-    textSecondary = Color(0xFF52525B),
-    textFaint = Color(0xFF5F5F68),
-    accent = Color(0xFF3F3F46),
+    surfaceElevated = Color(0xFFE4ECE9),
+    surfaceInteractive = Color(0xFFD8E3DF),
+    borderSubtle = Color(0xFFC3D3CE),
+    borderStrong = Color(0xFF3C5756),
+    outline = Color(0xFF8AA5A0),
+    textPrimary = Color(0xFF0B2526),
+    textItem = Color(0xFF1F3B3C),
+    textSecondary = Color(0xFF3C5756),
+    textFaint = Color(0xFF47605F),
+    accent = Color(0xFF6E5420),
     onAccent = Color(0xFFFFFFFF),
     statusGreen = Color(0xFF166534),
-    statusAmber = Color(0xFF92400E),
-    statusRed = Color(0xFFB91C1C),
-    gold = Color(0xFF7A5C00)
+    statusAmber = Color(0xFF854009),
+    statusRed = Color(0xFFA51B1B),
+    gold = Color(0xFF6E5420)
 )
 
 private val LocalMuslimAutoPalette = staticCompositionLocalOf { DarkPalette }
@@ -124,22 +124,31 @@ val MuslimAutoFontFamily = FontFamily(
     Font(R.font.ibm_plex_sans_thai_bold, FontWeight.Bold)
 )
 
+/** Headings. */
+val TavirajFontFamily = FontFamily(
+    Font(R.font.taviraj_extralight, FontWeight.ExtraLight),
+    Font(R.font.taviraj_light, FontWeight.Light)
+)
+
+/** Large figures. */
+val CormorantFontFamily = FontFamily(Font(R.font.cormorant_garamond_medium, FontWeight.Medium))
+
 val AmiriFontFamily = FontFamily(
     Font(R.font.amiri_quran_regular, FontWeight.Normal),
     Font(R.font.amiri_quran_regular, FontWeight.Bold)
 )
 
 private val MuslimAutoDarkColorScheme = darkColorScheme(
-    primary = Color(0xFFB4B5BB),
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF1B1B1F),
-    onPrimaryContainer = Color(0xFFE4E4E8),
-    secondary = Color(0xFFC9C9CF),
-    onSecondary = Color(0xFF000000),
+    primary = DarkPalette.accent,
+    onPrimary = DarkPalette.onAccent,
+    primaryContainer = DarkPalette.surfaceInteractive,
+    onPrimaryContainer = DarkPalette.textPrimary,
+    secondary = DarkPalette.textItem,
+    onSecondary = DarkPalette.onAccent,
     secondaryContainer = DarkPalette.surfaceInteractive,
     onSecondaryContainer = DarkPalette.textPrimary,
-    tertiary = Color(0xFFC9C9CF),
-    onTertiary = Color(0xFF000000),
+    tertiary = DarkPalette.textItem,
+    onTertiary = DarkPalette.onAccent,
     background = DarkPalette.canvas,
     onBackground = DarkPalette.textPrimary,
     surface = DarkPalette.surfaceBase,
@@ -148,43 +157,42 @@ private val MuslimAutoDarkColorScheme = darkColorScheme(
     onSurfaceVariant = DarkPalette.textSecondary,
     // Draws the border of a text field and the thumb of a switch that is off, so 3:1.
     outline = DarkPalette.textFaint,
-    outlineVariant = Color(0xFF1B1B1F),
+    outlineVariant = DarkPalette.borderSubtle,
     error = DarkPalette.statusRed,
     onError = Color(0xFF450A0A)
 )
 
 private val MuslimAutoLightColorScheme = lightColorScheme(
-    primary = Color(0xFF18181B),
-    onPrimary = Color(0xFFFAFAFA),
-    primaryContainer = Color(0xFFE4E4E7),
-    onPrimaryContainer = Color(0xFF09090B),
-    secondary = Color(0xFF3F3F46),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE4E4E7),
-    onSecondaryContainer = Color(0xFF18181B),
-    tertiary = Color(0xFFB45309),
-    onTertiary = Color(0xFFFFFFFF),
-    background = Color(0xFFF4F4F5),
-    onBackground = Color(0xFF09090B),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF09090B),
-    surfaceVariant = Color(0xFFE4E4E7),
-    onSurfaceVariant = Color(0xFF52525B),
-    outline = Color(0xFF71717A),
-    outlineVariant = Color(0xFFE4E4E7),
+    primary = LightPalette.accent,
+    onPrimary = LightPalette.onAccent,
+    primaryContainer = LightPalette.surfaceInteractive,
+    onPrimaryContainer = LightPalette.textPrimary,
+    secondary = LightPalette.textItem,
+    onSecondary = LightPalette.onAccent,
+    secondaryContainer = LightPalette.surfaceInteractive,
+    onSecondaryContainer = LightPalette.textPrimary,
+    tertiary = LightPalette.statusAmber,
+    onTertiary = LightPalette.onAccent,
+    background = LightPalette.canvas,
+    onBackground = LightPalette.textPrimary,
+    surface = LightPalette.surfaceBase,
+    onSurface = LightPalette.textPrimary,
+    surfaceVariant = LightPalette.surfaceElevated,
+    onSurfaceVariant = LightPalette.textSecondary,
+    outline = Color(0xFF64807C),
+    outlineVariant = LightPalette.borderSubtle,
     error = LightPalette.statusRed,
     onError = Color(0xFFFFFFFF)
 )
 
 private val MuslimAutoTypography = Typography(
-    displayLarge = TextStyle(fontFamily = MuslimAutoFontFamily, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp),
-    headlineMedium = TextStyle(fontFamily = MuslimAutoFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp),
+    displayLarge = TextStyle(fontFamily = TavirajFontFamily, fontWeight = FontWeight.ExtraLight, fontSize = 38.sp, lineHeight = 52.sp),
+    headlineMedium = TextStyle(fontFamily = TavirajFontFamily, fontWeight = FontWeight.Light, fontSize = 26.sp, lineHeight = 38.sp),
     titleLarge = TextStyle(
-        fontFamily = MuslimAutoFontFamily,
-        fontSize = 22.sp,
-        lineHeight = 30.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.2).sp
+        fontFamily = TavirajFontFamily,
+        fontSize = 23.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.Light
     ),
     titleMedium = TextStyle(
         fontFamily = MuslimAutoFontFamily,

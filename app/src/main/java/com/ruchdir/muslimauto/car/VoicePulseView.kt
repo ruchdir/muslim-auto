@@ -29,7 +29,7 @@ internal class VoicePulseView(context: Context) : View(context) {
     /** How loud the speaker is, from 0 to 1. */
     var level = 0f
 
-    var color = Color.parseColor("#B4B5BB")
+    var color = CarPalette.HIGHLIGHT
         set(value) {
             field = value
             invalidate()

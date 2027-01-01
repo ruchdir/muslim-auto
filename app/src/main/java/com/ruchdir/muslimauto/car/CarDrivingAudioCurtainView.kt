@@ -47,13 +47,13 @@ class CarSpeedometerBadgeView(context: Context) : LinearLayout(context) {
         orientation = VERTICAL
         gravity = Gravity.CENTER
         applySizeMetrics()
-        background = makeBadgeBg("#3A3A41")
+        background = makeBadgeBg("#3F6561")
 
         speedValueText = TextView(context).apply {
             text = "--"
             textSize = 24f
             typeface = fontBold
-            setTextColor(Color.parseColor("#E4E4E8"))
+            setTextColor(CarPalette.TEXT)
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
@@ -67,7 +67,7 @@ class CarSpeedometerBadgeView(context: Context) : LinearLayout(context) {
         gpsDot = View(context).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#77777F"))
+                setColor(Color.parseColor("#86A099"))
             }
             layoutParams = LayoutParams(carDp(6), carDp(6)).apply {
                 marginEnd = carDp(4)
@@ -78,7 +78,7 @@ class CarSpeedometerBadgeView(context: Context) : LinearLayout(context) {
             text = "km/h"
             textSize = 16f
             typeface = fontSemiBold
-            setTextColor(Color.parseColor("#A1A1A8"))
+            setTextColor(CarPalette.MUTED)
             maxLines = 1
             includeFontPadding = false
         }
@@ -87,7 +87,7 @@ class CarSpeedometerBadgeView(context: Context) : LinearLayout(context) {
             text = "· ฟังเสียง"
             textSize = 16f
             typeface = fontSemiBold
-            setTextColor(Color.parseColor("#B4B5BB"))
+            setTextColor(CarPalette.HIGHLIGHT)
             visibility = View.GONE
             maxLines = 1
             setPadding(carDp(3), 0, 0, 0)
@@ -184,7 +184,7 @@ class CarSpeedometerBadgeView(context: Context) : LinearLayout(context) {
 
     private fun makeBadgeBg(strokeHex: String): GradientDrawable {
         return GradientDrawable().apply {
-            setColor(Color.parseColor("#E80E0E10"))
+            setColor(Color.parseColor("#E80F2D2E"))
             cornerRadius = carDp(if (isCompactInline) 14 else 18).toFloat()
             setStroke(carDp(if (isCompactInline) 1 else 2), Color.parseColor(strokeHex))
         }
@@ -230,7 +230,7 @@ class CarDrivingAudioCurtainView(
     init {
         isClickable = true
         isFocusable = true
-        setBackgroundColor(Color.parseColor("#FF000000"))
+        setBackgroundColor(CarPalette.BACKGROUND)
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
 
         val curtainScroll = ScrollView(context).apply {
@@ -252,15 +252,15 @@ class CarDrivingAudioCurtainView(
             text = "ขับรถอยู่ ปิดภาพไว้ก่อน จอดแล้วภาพจะกลับมา"
             textSize = 16f
             typeface = fontSemiBold
-            setTextColor(Color.parseColor("#E4E4E8"))
+            setTextColor(CarPalette.TEXT)
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setPadding(carDp(16), carDp(7), carDp(16), carDp(7))
             background = GradientDrawable().apply {
-                setColor(Color.parseColor("#33B4B5BB"))
+                setColor(Color.parseColor("#33C2A56D"))
                 cornerRadius = carDp(20).toFloat()
-                setStroke(carDp(1), Color.parseColor("#3A3A41"))
+                setStroke(carDp(1), CarPalette.OUTLINE)
             }
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -300,7 +300,7 @@ class CarDrivingAudioCurtainView(
             text = "0"
             textSize = 52f
             typeface = fontBold
-            setTextColor(Color.parseColor("#E4E4E8"))
+            setTextColor(CarPalette.TEXT)
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
@@ -309,7 +309,7 @@ class CarDrivingAudioCurtainView(
             text = "km/h"
             textSize = 16f
             typeface = fontSemiBold
-            setTextColor(Color.parseColor("#A1A1A8"))
+            setTextColor(CarPalette.MUTED)
             gravity = Gravity.CENTER
             maxLines = 1
         }
@@ -328,7 +328,7 @@ class CarDrivingAudioCurtainView(
             text = "กำลังเล่นเสียงจาก YouTube"
             textSize = 16f
             typeface = fontSemiBold
-            setTextColor(Color.parseColor("#B4B5BB"))
+            setTextColor(CarPalette.HIGHLIGHT)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(
@@ -343,7 +343,7 @@ class CarDrivingAudioCurtainView(
             text = "YouTube"
             textSize = 22f
             typeface = fontBold
-            setTextColor(Color.parseColor("#E4E4E8"))
+            setTextColor(CarPalette.TEXT)
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(
@@ -373,16 +373,16 @@ class CarDrivingAudioCurtainView(
 
         playPauseBtn = makeCurtainButton(
             label = "เล่น / หยุด",
-            bgHex = "#B4B5BB",
+            bgHex = "#C2A56D",
             fgHex = "#000000",
-            strokeHex = "#E4E4E8"
+            strokeHex = "#E8E4D8"
         ) { onTogglePlayPause() }
 
         homeBtn = makeCurtainButton(
             label = "หน้าหลักรถ",
             bgHex = "#141417",
-            fgHex = "#C9C9CF",
-            strokeHex = "#3A3A41"
+            fgHex = "#CFD6CD",
+            strokeHex = "#3F6561"
         ) { onGoCarHome() }.apply {
             (layoutParams as? LinearLayout.LayoutParams)?.marginEnd = 0
         }
@@ -422,8 +422,8 @@ class CarDrivingAudioCurtainView(
 
         val speedColor = when {
             safetyState.speedKmh >= 120 -> "#F87171"
-            safetyState.speedKmh >= 90 -> "#B4B5BB"
-            else -> "#E4E4E8"
+            safetyState.speedKmh >= 90 -> "#C2A56D"
+            else -> "#E8E4D8"
         }
         bigSpeedText.setTextColor(Color.parseColor(speedColor))
 
@@ -490,13 +490,13 @@ class CarDrivingAudioCurtainView(
             style = Paint.Style.STROKE
             strokeWidth = 9f * density
             strokeCap = Paint.Cap.ROUND
-            color = Color.parseColor("#1B1B1F")
+            color = CarPalette.KEY
         }
         private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 9f * density
             strokeCap = Paint.Cap.ROUND
-            color = Color.parseColor("#B4B5BB")
+            color = CarPalette.HIGHLIGHT
         }
         private val arcRect = RectF()
 
@@ -506,8 +506,8 @@ class CarDrivingAudioCurtainView(
                 arcPaint.color = Color.parseColor(
                     when {
                         speedKmh >= 120 -> "#F87171"
-                        speedKmh >= 90 -> "#B4B5BB"
-                        else -> "#B4B5BB"
+                        speedKmh >= 90 -> "#C2A56D"
+                        else -> "#C2A56D"
                     }
                 )
                 invalidate()

@@ -62,7 +62,8 @@ class CarSurahKaraokeOverlayView(
     private val timeText: TextView
     private val progressBar: ProgressBar
     private val prevAyahBtn: ImageButton
-    private val playPauseBtn: TextView
+    private val playPauseBtn: ImageButton
+    private val ring: CarAyahRingView
     private val nextAyahBtn: ImageButton
     private val hifzLoopBtn: TextView
     private val tafsirBtn: TextView
@@ -74,8 +75,14 @@ class CarSurahKaraokeOverlayView(
     private val rootCol: LinearLayout
     private val topBar: LinearLayout
     private val btnRow: LinearLayout
+    /** The words: title, ayah and progress. */
+    private val mainCol: LinearLayout
+    /** On a wide screen, the ring and keys beside the words. */
+    private val sideCol: LinearLayout
+    private var mirrored = false
     private var compact: Boolean? = null
     private var shownPaused: Boolean? = null
+    private val titleFont: Typeface = context.carFont(R.font.taviraj_light)
     private val boldFont: Typeface = runCatching {
         ResourcesCompat.getFont(context, R.font.ibm_plex_sans_thai_semibold)
     }.getOrNull() ?: Typeface.DEFAULT_BOLD
@@ -120,7 +127,7 @@ class CarSurahKaraokeOverlayView(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        surahTitleText = singleLine(CarPalette.TEXT).apply { typeface = boldFont }
+        surahTitleText = singleLine(CarPalette.TEXT).apply { typeface = titleFont }
         // The line starts with the Arabic name, which would otherwise flip it right-to-left.
         subtitleText = singleLine(CarPalette.MUTED).apply { textDirection = View.TEXT_DIRECTION_LTR }
         val titleCol = LinearLayout(context).apply {
@@ -241,30 +248,102 @@ class CarSurahKaraokeOverlayView(
         prevAyahBtn = roundButton(R.drawable.ic_car_prev, "Previous ayah", CarPalette.KEY) {
             onPrevAyah()
         }
-        playPauseBtn = makePillButton("หยุด") { onTogglePauseResume() }.apply {
-            setTextColor(CarPalette.ON_HIGHLIGHT)
-            background = roundedFill(CarPalette.HIGHLIGHT, 60)
-        }
+        playPauseBtn = roundButton(R.drawable.ic_car_pause, "Pause", CarPalette.HIGHLIGHT) {
+            onTogglePauseResume()
+        }.apply { setColorFilter(CarPalette.ON_HIGHLIGHT) }
+        ring = CarAyahRingView(context, playPauseBtn)
         nextAyahBtn = roundButton(R.drawable.ic_car_skip_next, "Next ayah", CarPalette.KEY) {
             onNextAyah()
         }
-        btnRow.addView(prevAyahBtn)
-        btnRow.addView(playPauseBtn)
-        btnRow.addView(nextAyahBtn)
 
-        rootCol.addView(topBar)
-        rootCol.addView(ayahScroll)
-        rootCol.addView(nextPreviewText)
-        rootCol.addView(progressRow)
-        rootCol.addView(btnRow)
+        mainCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(topBar)
+            addView(ayahScroll)
+            addView(nextPreviewText)
+            addView(progressRow)
+        }
+        sideCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
         addView(rootCol)
         setCompact(false)
+    }
+
+    /** Keeps the keys on the side of the menu, nearer the driver. */
+    fun setMirrored(value: Boolean) {
+        if (mirrored == value) return
+        mirrored = value
+        compact?.let { arrange(it) }
+    }
+
+    /**
+     * Beside the words when the screen is wide, and in one row under them when it is not. Previous
+     * stays left of next either way.
+     */
+    private fun arrange(small: Boolean) {
+        listOf(prevAyahBtn, ring, nextAyahBtn, btnRow, mainCol, sideCol).forEach {
+            (it.parent as? ViewGroup)?.removeView(it)
+        }
+        val ringSize = carDp(if (small) 96 else 320)
+        val key = carDp(if (small) 66 else 96)
+        val keyPad = carDp(if (small) 18 else 28)
+        listOf(prevAyahBtn, nextAyahBtn).forEach { button ->
+            button.setPadding(keyPad, keyPad, keyPad, keyPad)
+            button.layoutParams = LinearLayout.LayoutParams(key, key)
+        }
+        val playPad = carDp(if (small) 16 else 72)
+        playPauseBtn.setPadding(playPad, playPad, playPad, playPad)
+
+        btnRow.addView(prevAyahBtn)
+        if (small) {
+            ring.layoutParams = LinearLayout.LayoutParams(ringSize, ringSize).apply {
+                marginStart = carDp(20)
+                marginEnd = carDp(20)
+            }
+            btnRow.addView(ring)
+            btnRow.addView(nextAyahBtn)
+            mainCol.addView(btnRow)
+            btnRow.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = carDp(4) }
+            rootCol.orientation = LinearLayout.VERTICAL
+            mainCol.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            rootCol.addView(mainCol)
+        } else {
+            (nextAyahBtn.layoutParams as LinearLayout.LayoutParams).marginStart = carDp(96)
+            btnRow.addView(nextAyahBtn)
+            // The ring gives up height before the keys under it do.
+            ring.layoutParams = LinearLayout.LayoutParams(ringSize, 0, 1f)
+            sideCol.addView(ring)
+            sideCol.addView(btnRow)
+            btnRow.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = carDp(16) }
+            rootCol.orientation = LinearLayout.HORIZONTAL
+            sideCol.layoutParams = LinearLayout.LayoutParams(ringSize, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                if (mirrored) marginEnd = carDp(40) else marginStart = carDp(40)
+            }
+            mainCol.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            // The keys are on the menu's side: right unless the menu was moved.
+            (if (mirrored) listOf(sideCol, mainCol) else listOf(mainCol, sideCol)).forEach { rootCol.addView(it) }
+        }
+        val across = when {
+            small -> Gravity.CENTER_HORIZONTAL
+            else -> Gravity.RIGHT
+        }
+        arabicKaraokeText.gravity = across
+        translationText.gravity = across
+        nextPreviewText.gravity = across
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
-        setCompact(width in 1 until carDp(900) || height in 1 until carDp(620))
+        setCompact(width in 1 until carDp(960) || height in 1 until carDp(520))
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -301,22 +380,7 @@ class CarSurahKaraokeOverlayView(
         syncDelayText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
         timeText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
 
-        // Large targets that are easy to hit while seated.
-        val key = carDp(if (value) 66 else 96)
-        val keyPad = carDp(if (value) 18 else 28)
-        listOf(prevAyahBtn, nextAyahBtn).forEach { button ->
-            button.setPadding(keyPad, keyPad, keyPad, keyPad)
-            button.layoutParams = LinearLayout.LayoutParams(key, key)
-        }
-        playPauseBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, if (value) 20f else 28f)
-        playPauseBtn.layoutParams = LinearLayout.LayoutParams(carDp(if (value) 200 else 300), key).apply {
-            marginStart = carDp(if (value) 14 else 24)
-            marginEnd = carDp(if (value) 14 else 24)
-        }
-        btnRow.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = carDp(if (value) 6 else 14) }
+        arrange(value)
         shownPaused = null
         lastBind?.let { (state, _, isThai) -> bindPlayButton(state.isPaused, isThai) }
     }
@@ -327,21 +391,11 @@ class CarSurahKaraokeOverlayView(
         } else {
             if (isThai) "หยุด" else "Pause"
         }
-        if (shownPaused == paused && playPauseBtn.tag == label) return
+        if (shownPaused == paused && playPauseBtn.contentDescription == label) return
         shownPaused = paused
-        playPauseBtn.tag = label
-        val size = carDp(if (compact == true) 22 else 32)
-        val icon = ContextCompat.getDrawable(context, if (paused) R.drawable.ic_car_play else R.drawable.ic_car_pause)
-            ?.mutate()
-            ?.apply {
-                setTint(CarPalette.ON_HIGHLIGHT)
-                setBounds(0, 0, size, size)
-            }
-        playPauseBtn.text = label
-        playPauseBtn.setCompoundDrawables(icon, null, null, null)
-        playPauseBtn.compoundDrawablePadding = carDp(10)
-        val side = carDp(if (compact == true) 36 else 64)
-        playPauseBtn.setPadding(side, 0, side, 0)
+        playPauseBtn.setImageResource(if (paused) R.drawable.ic_car_play else R.drawable.ic_car_pause)
+        playPauseBtn.setColorFilter(CarPalette.ON_HIGHLIGHT)
+        playPauseBtn.contentDescription = label
     }
 
     fun bind(
@@ -385,6 +439,7 @@ class CarSurahKaraokeOverlayView(
         }
         shownVerseItem = shownVerse
         shownSurahInfo = surahInfo
+        ring.bind(shownVerse?.verseNumber ?: 0, surahInfo?.versesCount ?: karaokeData.verses.size)
         showHeart()
         tafsirBtn.text = if (isThai) "ตัฟซีร" else "Tafsir"
         tafsirBtn.visibility =
@@ -410,7 +465,8 @@ class CarSurahKaraokeOverlayView(
         if (looping != drawnLooping) {
             drawnLooping = looping
             hifzLoopBtn.setTextColor(if (looping) CarPalette.ON_HIGHLIGHT else CarPalette.TEXT)
-            hifzLoopBtn.background = roundedFill(if (looping) CarPalette.HIGHLIGHT else CarPalette.KEY, 50)
+            hifzLoopBtn.background =
+                roundedFill(if (looping) CarPalette.HIGHLIGHT else CarPalette.KEY, CarPage.CORNER)
         }
 
         bindPlayButton(surahState.isPaused, isThai)
@@ -580,7 +636,7 @@ class CarSurahKaraokeOverlayView(
             gravity = Gravity.CENTER
             maxLines = 1
             setPadding(carDp(16), 0, carDp(16), 0)
-            background = roundedFill(CarPalette.KEY, 50)
+            background = roundedFill(CarPalette.KEY, CarPage.CORNER)
             isClickable = true
             setOnClickListener { onClick() }
         }

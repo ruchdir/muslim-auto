@@ -101,8 +101,8 @@ private fun formatKaraokeMs(ms: Int): String {
  * Fullscreen Ayah & Word-by-Word Karaoke Highlighting Dialog for 114 Surahs on Phone.
  * Opened explicitly via the Fullscreen button (default playback stays audio-only).
  */
-private val GOLD_CURRENT = Color(0xFFF2C75C)
-private val TEXT_AYAH = Color(0xFFD6D6DB)
+private val GOLD_CURRENT = Color(0xFFE6C47E)
+private val TEXT_AYAH = Color(0xFFDAD9CF)
 
 @Composable
 fun QuranSurahKaraokeDialog(
@@ -204,7 +204,7 @@ fun QuranSurahKaraokeDialog(
         Surface(
             // The page behind the open menu is not there for a screen reader either.
             modifier = coveredWhen(menuOpen),
-            color = Color(0xFF000000)
+            color = Color(0xFF0B2526)
         ) {
             Column(
                 modifier = Modifier
@@ -227,7 +227,7 @@ fun QuranSurahKaraokeDialog(
                                 "Surah $playingSurahNum"
                             },
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color(0xFFE4E4E8),
+                            color = Color(0xFFE8E4D8),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -244,7 +244,7 @@ fun QuranSurahKaraokeDialog(
                             text = "${if (isThai) "อายะห์" else "Ayah"} $activeAyahNum/$totalAyahs" +
                                 if (syncBadge.isEmpty()) "" else " · $syncBadge",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (pointer.isExactWordSynced) Color(0xFFB4B5BB) else Color(0xFFA1A1A8),
+                            color = if (pointer.isExactWordSynced) Color(0xFFC2A56D) else Color(0xFFAFC3BD),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -254,17 +254,17 @@ fun QuranSurahKaraokeDialog(
                         Icon(
                             imageVector = Icons.Rounded.Tune,
                             contentDescription = if (isThai) "เลือกสิ่งที่แสดง" else "What to show",
-                            tint = Color(0xFFE4E4E8)
+                            tint = Color(0xFFE8E4D8)
                         )
                     }
 
                     // Auto-scroll lock toggle chip
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = if (autoScrollEnabled) Color(0xFF1B1B1F) else Color(0xFF141417),
+                        color = if (autoScrollEnabled) Color(0xFF143637) else Color(0xFF0F2D2E),
                         border = BorderStroke(
                             1.dp,
-                            if (autoScrollEnabled) Color(0xFF3A3A41) else Color(0xFF222226)
+                            if (autoScrollEnabled) Color(0xFF3F6561) else Color(0xFF2F5250)
                         ),
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
@@ -277,7 +277,7 @@ fun QuranSurahKaraokeDialog(
                                 if (isThai) "อิสระ" else "Free"
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (autoScrollEnabled) Color(0xFFB4B5BB) else Color(0xFFA1A1A8),
+                            color = if (autoScrollEnabled) Color(0xFFC2A56D) else Color(0xFFAFC3BD),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
@@ -287,25 +287,25 @@ fun QuranSurahKaraokeDialog(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF141417))
+                            .background(Color(0xFF0F2D2E))
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = if (isThai) "ปิดเต็มจอ" else "Close Fullscreen",
-                            tint = Color(0xFFE4E4E8),
+                            tint = Color(0xFFE8E4D8),
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                HorizontalDivider(color = Color(0xFF1B1B1F))
+                HorizontalDivider(color = Color(0xFF143637))
 
                 // Optional Bismillah intro banner when audio is reciting Bismillah before Ayah 1
                 if (pointer.isBismillahIntro) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0E0E10),
-                        border = BorderStroke(1.dp, Color(0x88B4B5BB)),
+                        color = Color(0xFF0F2D2E),
+                        border = BorderStroke(1.dp, Color(0x88C2A56D)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -315,7 +315,7 @@ fun QuranSurahKaraokeDialog(
                             style = TextStyle(
                                 fontFamily = AmiriFontFamily,
                                 fontSize = 24.sp,
-                                color = Color(0xFFE4E4E8),
+                                color = Color(0xFFE8E4D8),
                                 textAlign = TextAlign.Center,
                                 textDirection = TextDirection.Rtl
                             ),
@@ -339,11 +339,11 @@ fun QuranSurahKaraokeDialog(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                CircularProgressIndicator(color = Color(0xFFB4B5BB))
+                                CircularProgressIndicator(color = Color(0xFFC2A56D))
                                 Text(
                                     text = if (isThai) "กำลังโหลดอายะห์..." else "Loading Ayahs...",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFA1A1A8)
+                                    color = Color(0xFFAFC3BD)
                                 )
                             }
                         } else {
@@ -355,12 +355,12 @@ fun QuranSurahKaraokeDialog(
                                 Text(
                                     text = if (isThai) "ไม่พบข้อมูลอายะห์ในขณะนี้" else "Unable to load Ayahs right now",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFFC9C9CF)
+                                    color = Color(0xFFCFD6CD)
                                 )
                                 Surface(
                                     shape = RoundedCornerShape(50),
-                                    color = Color(0xFF141417),
-                                    border = BorderStroke(1.dp, Color(0xFFB4B5BB)),
+                                    color = Color(0xFF0F2D2E),
+                                    border = BorderStroke(1.dp, Color(0xFFC2A56D)),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(50))
                                         .clickable(role = Role.Button) {
@@ -375,7 +375,7 @@ fun QuranSurahKaraokeDialog(
                                     Text(
                                         text = if (isThai) "ลองโหลดใหม่" else "Retry",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = Color(0xFFB4B5BB),
+                                        color = Color(0xFFC2A56D),
                                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                                     )
                                 }
@@ -451,7 +451,7 @@ fun QuranSurahKaraokeDialog(
                                             Text(
                                                 text = if (isThai) "ตัฟซีร อายะฮ์ $range" else "Tafsir, Ayah $range",
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = Color(0xFFC9C9CF),
+                                                color = Color(0xFFCFD6CD),
                                                 modifier = Modifier.weight(1f)
                                             )
                                             IconButton(onClick = { listenToTafsir(passage) }) {
@@ -459,7 +459,7 @@ fun QuranSurahKaraokeDialog(
                                                     imageVector = if (spoken?.from == passage.from) Icons.Rounded.Pause
                                                     else Icons.Rounded.PlayArrow,
                                                     contentDescription = if (isThai) "ฟังตัฟซีรช่วงนี้" else "Listen",
-                                                    tint = Color(0xFFE4E4E8)
+                                                    tint = Color(0xFFE8E4D8)
                                                 )
                                             }
                                         }
@@ -468,7 +468,7 @@ fun QuranSurahKaraokeDialog(
                                             Text(
                                                 text = tafsirState.source,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = Color(0xFF8E8E96),
+                                                color = Color(0xFF93ACA5),
                                                 modifier = Modifier.padding(bottom = 8.dp)
                                             )
                                         }
@@ -477,7 +477,7 @@ fun QuranSurahKaraokeDialog(
                                         text = TafsirRepository.shown(item.text),
                                         fontSize = (17 * view.textScale).sp,
                                         lineHeight = (29 * view.textScale).sp,
-                                        color = if (position == spokenAt) GOLD_CURRENT else Color(0xFFD6D6DB)
+                                        color = if (position == spokenAt) GOLD_CURRENT else Color(0xFFDAD9CF)
                                     )
                                 }
                             }
@@ -487,8 +487,8 @@ fun QuranSurahKaraokeDialog(
 
                 // Bottom Playback Control Bar
                 Surface(
-                    color = Color(0xFF0E0E10),
-                    border = BorderStroke(1.dp, Color(0xFF1B1B1F)),
+                    color = Color(0xFF0F2D2E),
+                    border = BorderStroke(1.dp, Color(0xFF143637)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -518,7 +518,7 @@ fun QuranSurahKaraokeDialog(
                             Text(
                                 text = formatKaraokeMs(shownPosMs),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFC9C9CF)
+                                color = Color(0xFFCFD6CD)
                             )
                             Slider(
                                 value = if (isSeeking) sliderDraft else {
@@ -539,15 +539,15 @@ fun QuranSurahKaraokeDialog(
                                     .weight(1f)
                                     .height(26.dp),
                                 colors = SliderDefaults.colors(
-                                    thumbColor = if (surahState.isPaused) MuslimAutoColors.TextSecondary else Color(0xFFB4B5BB),
-                                    activeTrackColor = if (surahState.isPaused) MuslimAutoColors.TextSecondary else Color(0xFFB4B5BB),
-                                    inactiveTrackColor = Color(0xFF222226)
+                                    thumbColor = if (surahState.isPaused) MuslimAutoColors.TextSecondary else Color(0xFFC2A56D),
+                                    activeTrackColor = if (surahState.isPaused) MuslimAutoColors.TextSecondary else Color(0xFFC2A56D),
+                                    inactiveTrackColor = Color(0xFF2F5250)
                                 )
                             )
                             Text(
                                 text = if (durMs > 0) formatKaraokeMs(durMs) else "--:--",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFA1A1A8)
+                                color = Color(0xFFAFC3BD)
                             )
                         }
 
@@ -577,7 +577,7 @@ fun QuranSurahKaraokeDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.SkipPrevious,
                                     contentDescription = if (isThai) "อายะห์ก่อนหน้า" else "Previous Ayah",
-                                    tint = Color(0xFFE4E4E8),
+                                    tint = Color(0xFFE8E4D8),
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -585,7 +585,7 @@ fun QuranSurahKaraokeDialog(
                             // Pause / Continue
                             val showsPlay = surahState.isPaused || !live
                             // Dark ink on the light button, light ink on the dark one.
-                            val playInk = if (showsPlay) Color(0xFF000000) else Color(0xFFE4E4E8)
+                            val playInk = if (showsPlay) Color(0xFF0B2526) else Color(0xFFE8E4D8)
                             val playName = when {
                                 surahState.isAudioPreparing -> if (isThai) "กำลังโหลดเสียง" else "Loading audio"
                                 !live -> if (isThai) "เล่น" else "Play"
@@ -594,7 +594,7 @@ fun QuranSurahKaraokeDialog(
                             }
                             Surface(
                                 shape = CircleShape,
-                                color = if (showsPlay) MuslimAutoColors.TextSecondary else Color(0xFF3A3A41),
+                                color = if (showsPlay) MuslimAutoColors.TextSecondary else Color(0xFF3F6561),
                                 modifier = Modifier
                                     .size(50.dp)
                                     .clip(CircleShape)
@@ -643,7 +643,7 @@ fun QuranSurahKaraokeDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.SkipNext,
                                     contentDescription = if (isThai) "อายะห์ถัดไป" else "Next Ayah",
-                                    tint = Color(0xFFE4E4E8),
+                                    tint = Color(0xFFE8E4D8),
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -661,10 +661,10 @@ fun QuranSurahKaraokeDialog(
                             val loopActive = surahState.hifzLoopMode != com.ruchdir.muslimauto.home.HifzLoopMode.OFF
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = if (loopActive) Color(0xFF141417) else Color(0xFF141417),
+                                color = if (loopActive) Color(0xFF0F2D2E) else Color(0xFF0F2D2E),
                                 border = BorderStroke(
                                     1.dp,
-                                    if (loopActive) Color(0xFFB4B5BB) else Color(0xFF222226)
+                                    if (loopActive) Color(0xFFC2A56D) else Color(0xFF2F5250)
                                 ),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
@@ -673,7 +673,7 @@ fun QuranSurahKaraokeDialog(
                                 Text(
                                     text = loopLabel,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (loopActive) Color(0xFFE4E4E8) else Color(0xFFC9C9CF),
+                                    color = if (loopActive) Color(0xFFE8E4D8) else Color(0xFFCFD6CD),
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                                 )
                             }
@@ -720,8 +720,8 @@ private fun KaraokeVerseCard(
     onFavorite: () -> Unit,
     onClickAyah: () -> Unit
 ) {
-    val bgColor = if (isActive) Color(0xFF141417) else Color(0xFF0E0E10)
-    val borderColor = if (isActive) Color(0x99B4B5BB) else Color(0xFF1B1B1F)
+    val bgColor = if (isActive) Color(0xFF0F2D2E) else Color(0xFF0F2D2E)
+    val borderColor = if (isActive) Color(0x99B4B5BB) else Color(0xFF143637)
 
     Surface(
         shape = RoundedCornerShape(18.dp),
@@ -745,12 +745,12 @@ private fun KaraokeVerseCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = if (isActive) Color(0x33B4B5BB) else Color(0xFF1B1B1F)
+                    color = if (isActive) Color(0x33B4B5BB) else Color(0xFF143637)
                 ) {
                     Text(
                         text = verse.verseKey,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isActive) Color(0xFFE4E4E8) else Color(0xFFA1A1A8),
+                        color = if (isActive) Color(0xFFE8E4D8) else Color(0xFFAFC3BD),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                     )
                 }
@@ -759,7 +759,7 @@ private fun KaraokeVerseCard(
                         Text(
                             text = if (isThai) "● กำลังอ่าน" else "● Reciting",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFB4B5BB),
+                            color = Color(0xFFC2A56D),
                             modifier = Modifier.padding(end = 8.dp)
                         )
                     }
@@ -767,14 +767,14 @@ private fun KaraokeVerseCard(
                         Icon(
                             Icons.Rounded.PlayArrow,
                             contentDescription = if (isThai) "อ่านจากอายะฮ์นี้" else "Play from here",
-                            tint = Color(0xFFC9C9CF)
+                            tint = Color(0xFFCFD6CD)
                         )
                     }
                     IconButton(onClick = onFavorite, modifier = Modifier.size(40.dp)) {
                         Icon(
                             if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = if (isThai) "อายะฮ์ที่ชอบ" else "Favourite",
-                            tint = if (isFavorite) Color(0xFFF87171) else Color(0xFFC9C9CF)
+                            tint = if (isFavorite) Color(0xFFF87171) else Color(0xFFCFD6CD)
                         )
                     }
                 }
@@ -803,7 +803,7 @@ private fun KaraokeVerseCard(
                                 Text(
                                     text = meanings[index],
                                     style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
-                                    color = Color(0xFF8E8E96)
+                                    color = Color(0xFF93ACA5)
                                 )
                             }
                         }
@@ -825,7 +825,7 @@ private fun KaraokeVerseCard(
                             append("  ")
                             withStyle(
                                 SpanStyle(
-                                    color = if (isActive) Color(0xFFB4B5BB) else Color(0xFF77777F),
+                                    color = if (isActive) Color(0xFFC2A56D) else Color(0xFF86A099),
                                     fontSize = if (isActive) 22.sp else 18.sp
                                 )
                             ) {
@@ -857,7 +857,7 @@ private fun KaraokeVerseCard(
                 Text(
                     text = translation,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isActive) Color(0xFFE4E4E8) else Color(0xFFC9C9CF),
+                    color = if (isActive) Color(0xFFE8E4D8) else Color(0xFFCFD6CD),
                     fontSize = (15 * view.textScale).sp,
                     lineHeight = (24 * view.textScale).sp
                 )

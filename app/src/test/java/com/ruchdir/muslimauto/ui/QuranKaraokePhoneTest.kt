@@ -101,6 +101,6 @@ class QuranKaraokePhoneTest {
     }
 
     private companion object {
-        const val GOLD = 0xFFF2C94C.toInt()
+        const val GOLD = 0xFFE6C47E.toInt()
     }
 }

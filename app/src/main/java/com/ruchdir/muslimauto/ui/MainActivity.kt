@@ -601,7 +601,6 @@ private fun MuslimAutoCompanionScreen() {
                         HomeLandingWorkspace(
                             uiState = uiState,
                             strings = strings,
-                            reduceMotion = reduceMotion,
                             onRequestLocationAndRefresh = {
                                 if (AmbientDashboardRepository.hasLocationPermission(context)) {
                                     coroutineScope.launch {
@@ -868,7 +867,7 @@ private fun TopStatusBar(
             ) {
                 Surface(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable(
                             role = Role.Button,
                             onClickLabel = if (uiState.language == AppLanguage.TH) "Switch to English" else "เปลี่ยนเป็นภาษาไทย"
@@ -880,7 +879,7 @@ private fun TopStatusBar(
                             }
                             DashBridgeController.setLanguage(next)
                         },
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(8.dp),
                     color = MuslimAutoColors.SurfaceBase,
                     border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
                 ) {
@@ -1068,7 +1067,7 @@ private fun PhoneVoiceCommandDialog(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.55f))
         ) {
@@ -1113,21 +1112,21 @@ private fun PhoneVoiceCommandDialog(
                     if (state.needsMicPermission) {
                         Button(
                             onClick = onRequestPermission,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(if (isThai) "อนุญาตไมโครโฟน" else "Allow Mic")
                         }
                     } else if (state.phase != VoicePhase.LISTENING) {
                         FilledTonalButton(
                             onClick = onRetry,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(if (isThai) "พูดอีกครั้ง" else "Try Again")
                         }
                     }
                     OutlinedButton(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(if (isThai) "ปิด" else "Close")
                     }
@@ -1188,11 +1187,6 @@ private fun MinimalNavItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val pillColor = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-    } else {
-        Color.Transparent
-    }
     val tintColor = if (selected) {
         MaterialTheme.colorScheme.primary
     } else {
@@ -1201,13 +1195,18 @@ private fun MinimalNavItem(
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(pillColor)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
+        // A rule over the tab in use, so it does not rest on colour alone.
+        Box(
+            modifier = Modifier
+                .width(32.dp)
+                .height(2.dp)
+                .background(if (selected) tintColor else Color.Transparent)
+        )
         Box(contentAlignment = Alignment.TopEnd) {
             Icon(
                 painter = painterResource(id = iconRes),
@@ -1242,7 +1241,7 @@ private fun StatusAlertBanner(
 ) {
     val accentColor = if (banner.isError) MuslimAutoColors.StatusRed else MuslimAutoColors.AccentCyan
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(8.dp),
         color = accentColor.copy(alpha = 0.12f),
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
     ) {
@@ -1314,7 +1313,7 @@ private fun YouTubeWorkspace(
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { submit() }),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(8.dp)
         )
 
         Button(
@@ -1322,7 +1321,7 @@ private fun YouTubeWorkspace(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(8.dp)
         ) {
             Icon(
                 imageVector = if (uiState.isCarConnected) Icons.Rounded.DirectionsCar else Icons.Rounded.Fullscreen,
@@ -1345,7 +1344,7 @@ private fun YouTubeWorkspace(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PhoneAndroid,
@@ -1375,7 +1374,7 @@ private fun YouTubeSignInHelp(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MuslimAutoColors.SurfaceBase,
         border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
     ) {
@@ -1416,12 +1415,12 @@ private fun YouTubeSignInHelp(
                     OutlinedButton(
                         onClick = onOpenYoutubeTv,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(8.dp)
                     ) { Text(strings.openYoutubeTvBtn) }
                     OutlinedButton(
                         onClick = onOpenYtActivate,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(8.dp)
                     ) { Text(strings.activateInChromeBtn) }
                 }
             }
@@ -1454,7 +1453,7 @@ private fun PhoneBrowserFullscreenDialog(
     val isThai = uiState.language == AppLanguage.TH
     // Drawn in the activity window, not a Dialog window, which could overhang the bottom of the
     // screen and hide the site's own bottom menu. The Surface blocks touches to the app below.
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF0E0E10)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF0F2D2E)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1464,7 +1463,7 @@ private fun PhoneBrowserFullscreenDialog(
         ) {
             // Sleek single-row browser toolbar with expandable URL pill
             Surface(
-                color = Color(0xFF0E0E10),
+                color = Color(0xFF0F2D2E),
                 tonalElevation = 2.dp
             ) {
                 Column {
@@ -1498,7 +1497,7 @@ private fun PhoneBrowserFullscreenDialog(
                                         isEditingUrl = true
                                     },
                                 shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFF0E0E10),
+                                color = Color(0xFF0F2D2E),
                                 border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
                             ) {
                                 Box(
@@ -1640,8 +1639,8 @@ private fun PhoneBrowserFullscreenDialog(
                                 ),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = Color(0xFF0E0E10),
-                                    unfocusedContainerColor = Color(0xFF0E0E10),
+                                    focusedContainerColor = Color(0xFF0F2D2E),
+                                    unfocusedContainerColor = Color(0xFF0F2D2E),
                                     focusedBorderColor = MuslimAutoColors.AccentCyan,
                                     unfocusedBorderColor = MuslimAutoColors.BorderSubtle
                                 )
@@ -1759,7 +1758,7 @@ private fun SettingsPageContent(
             OutlinedButton(
                 onClick = { openOverlayPermission(context) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
                     if (isThai) "วิดีโอจอเล็ก: อนุญาตแสดงทับแอพอื่น" else "Floating video: display over other apps"
@@ -1848,7 +1847,7 @@ private fun SettingsPageContent(
 
         // GPS Speedometer & Driving Safety Video Lock Card
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
         ) {
@@ -2028,7 +2027,7 @@ private fun SettingsPageContent(
         if (page == SettingsPage.VOICE) {
         // Always-On Custom Wake Word ("สวัสดี ฮาน" / "Hello Han") Settings
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(
                 1.dp,
@@ -2068,7 +2067,7 @@ private fun SettingsPageContent(
                         modifier = Modifier.semantics { heading() }.weight(1f)
                     )
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        shape = RoundedCornerShape(8.dp),
                         color = statusBadgeColor.copy(alpha = 0.14f)
                     ) {
                         Text(
@@ -2215,7 +2214,7 @@ private fun SettingsPageContent(
 
         // Du'a Natural Voice Settings (Male / Female + Studio Natural / Device TTS + Live Preview)
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
         ) {
@@ -2242,7 +2241,7 @@ private fun SettingsPageContent(
                         modifier = Modifier.semantics { heading() }.weight(1f)
                     )
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        shape = RoundedCornerShape(8.dp),
                         color = if (isStudio) MuslimAutoColors.StatusGreen.copy(alpha = 0.14f)
                         else MuslimAutoColors.AccentCyan.copy(alpha = 0.14f)
                     ) {
@@ -2404,7 +2403,7 @@ private fun SettingsPageContent(
         // Smart Car Automation & Live Prayer Time Alerts
         val automationState by com.ruchdir.muslimauto.car.CarAutomationManager.state.collectAsStateWithLifecycle()
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
         ) {
@@ -2609,7 +2608,7 @@ private fun SettingsPageContent(
         BackupRestoreSettingsCard(isThai = isThai)
 
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
         ) {
@@ -2637,7 +2636,7 @@ private fun SettingsPageContent(
         var downloadEnqueued by remember { mutableStateOf(false) }
 
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(8.dp),
             color = MuslimAutoColors.SurfaceBase,
             border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
         ) {
@@ -2824,7 +2823,7 @@ private fun AndroidAutoHelpSheet(
     if (reduceMotion) {
         Dialog(onDismissRequest = onDismiss) {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MuslimAutoColors.SurfaceElevated
             ) {
                 AndroidAutoHelpBody(
@@ -2882,7 +2881,7 @@ private fun AndroidAutoHelpBody(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(8.dp),
             color = if (isBatteryUnrestricted) {
                 MuslimAutoColors.StatusGreen.copy(alpha = 0.14f)
             } else {
@@ -2950,7 +2949,7 @@ private fun AndroidAutoHelpBody(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Text(strings.openMuslimAutoBatteryBtn)
             }
@@ -2960,7 +2959,7 @@ private fun AndroidAutoHelpBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(8.dp)
         ) {
             Icon(
                 imageVector = Icons.Rounded.DirectionsCar,

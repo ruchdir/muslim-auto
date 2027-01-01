@@ -78,7 +78,7 @@ class DashBridgeMainScreen(carContext: CarContext) : Screen(carContext) {
             return NavigationTemplate.Builder()
                 .setActionStrip(panStrip)
                 .setMapActionStrip(panStrip)
-                .setBackgroundColor(CarColor.createCustom(0xFF09090B.toInt(), 0xFF09090B.toInt()))
+                .setBackgroundColor(CarColor.createCustom(0xFF0B2526.toInt(), 0xFF0B2526.toInt()))
                 .build()
         }
     }

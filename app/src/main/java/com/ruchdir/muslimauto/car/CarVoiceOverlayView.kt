@@ -62,9 +62,9 @@ class CarVoiceOverlayView(
             isClickable = true
             setPadding(carDp(26), carDp(22), carDp(26), carDp(20))
             background = GradientDrawable().apply {
-                setColor(Color.parseColor("#F5141417"))
+                setColor(Color.parseColor("#F50F2D2E"))
                 cornerRadius = carDp(24).toFloat()
-                setStroke(carDp(2), Color.parseColor("#B4B5BB"))
+                setStroke(carDp(2), CarPalette.HIGHLIGHT)
             }
             layoutParams = LayoutParams(carDp(500), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
         }
@@ -92,7 +92,7 @@ class CarVoiceOverlayView(
         }
         micIcon = ImageView(context).apply {
             setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_car_mic))
-            setColorFilter(Color.parseColor("#B4B5BB"))
+            setColorFilter(CarPalette.HIGHLIGHT)
             layoutParams = LayoutParams(carDp(34), carDp(34), Gravity.CENTER)
         }
         micRing.addView(micIcon)
@@ -101,7 +101,7 @@ class CarVoiceOverlayView(
             text = "กำลังฟังคำสั่งเสียง..."
             textSize = 20f
             typeface = fontBold
-            setTextColor(Color.parseColor("#E4E4E8"))
+            setTextColor(CarPalette.TEXT)
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
@@ -117,7 +117,7 @@ class CarVoiceOverlayView(
             text = ""
             textSize = 22f
             typeface = fontSemiBold
-            setTextColor(Color.parseColor("#B4B5BB"))
+            setTextColor(CarPalette.HIGHLIGHT)
             gravity = Gravity.CENTER
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
@@ -134,7 +134,7 @@ class CarVoiceOverlayView(
             text = ""
             textSize = 16f
             typeface = fontRegular
-            setTextColor(Color.parseColor("#C9C9CF"))
+            setTextColor(CarPalette.ITEM)
             gravity = Gravity.CENTER
             maxLines = 3
             ellipsize = TextUtils.TruncateAt.END
@@ -152,11 +152,11 @@ class CarVoiceOverlayView(
             gravity = Gravity.CENTER
         }
 
-        retryBtn = makePill("พูดใหม่", "#B4B5BB", "#000000") { onRetry() }.apply {
+        retryBtn = makePill("พูดใหม่", "#C2A56D", "#000000") { onRetry() }.apply {
             visibility = View.GONE
             (layoutParams as? LinearLayout.LayoutParams)?.marginEnd = carDp(10)
         }
-        closeBtn = makePill("ปิด", "#1B1B1F", "#E4E4E8") { onCancel() }
+        closeBtn = makePill("ปิด", "#143637", "#E8E4D8") { onCancel() }
 
         btnRow.addView(retryBtn)
         btnRow.addView(closeBtn)
@@ -176,15 +176,15 @@ class CarVoiceOverlayView(
 
     fun bind(state: VoiceCommandState, isThai: Boolean) {
         val accentHex = when (state.phase) {
-            VoicePhase.LISTENING -> "#B4B5BB"
-            VoicePhase.SUCCESS -> "#B4B5BB"
+            VoicePhase.LISTENING -> "#C2A56D"
+            VoicePhase.SUCCESS -> "#C2A56D"
             VoicePhase.ERROR -> "#F87171"
-            VoicePhase.IDLE -> "#B4B5BB"
+            VoicePhase.IDLE -> "#C2A56D"
         }
         val accentColor = Color.parseColor(accentHex)
 
         card.background = GradientDrawable().apply {
-            setColor(Color.parseColor("#F5141417"))
+            setColor(Color.parseColor("#F50F2D2E"))
             cornerRadius = carDp(24).toFloat()
             setStroke(carDp(2), accentColor)
         }

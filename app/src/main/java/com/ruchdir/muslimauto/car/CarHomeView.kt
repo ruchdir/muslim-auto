@@ -1,31 +1,32 @@
 package com.ruchdir.muslimauto.car
 
-import android.graphics.Color
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import com.ruchdir.muslimauto.R
+import com.ruchdir.muslimauto.home.DayDial
 import com.ruchdir.muslimauto.home.PrayerKey
 import com.ruchdir.muslimauto.home.PrayerTimeEntry
 
-enum class CarHomeTile(val iconRes: Int, val thLabel: String, val enLabel: String) {
-    YOUTUBE(R.drawable.ic_car_youtube, "YouTube", "YouTube"),
-    DUA(R.drawable.ic_car_dua, "ดุอาอ์", "Du'a"),
-    TAFSIR(R.drawable.ic_car_tafsir, "ตัฟซีร", "Tafsir"),
-    MOSQUE(R.drawable.ic_car_mosque, "มัสยิด", "Mosque")
+enum class CarHomeTile(val thLabel: String, val enLabel: String) {
+    DUA("ดุอาอ์", "Du'a"),
+    TAFSIR("ตัฟซีร", "Tafsir"),
+    MOSQUE("มัสยิดใกล้ฉัน", "Mosques"),
+    YOUTUBE("YouTube", "YouTube")
 }
 
-/** The next prayer as shown in the header capsule. */
-data class CarPrayerPill(
+/** The next prayer as shown on the dial, with the day's times round it. */
+data class CarNextPrayer(
     val name: String,
     val countdown: String,
     val time: String,
@@ -35,8 +36,8 @@ data class CarPrayerPill(
 )
 
 /**
- * Car Home: clock and next-prayer capsule on top, the daily ayah in the middle and the shortcuts
- * underneath.
+ * Car Home: clock and weather on top, the 24-hour prayer dial on one side, and beside it the daily
+ * ayah over the shortcuts. The column stays on the side of the menu, nearer the driver.
  */
 class CarHomeView(
     context: Context,
@@ -47,11 +48,11 @@ class CarHomeView(
     onTile: (CarHomeTile) -> Unit
 ) : LinearLayout(context) {
 
-    private fun font(res: Int): Typeface = ResourcesCompat.getFont(context, res) ?: Typeface.DEFAULT
-
-    private val regular = font(R.font.ibm_plex_sans_thai_regular)
-    private val semiBold = font(R.font.ibm_plex_sans_thai_semibold)
-    private val amiri = font(R.font.amiri_quran_regular)
+    private val regular = context.carFont(R.font.ibm_plex_sans_thai_regular)
+    private val medium = context.carFont(R.font.ibm_plex_sans_thai_medium)
+    private val display = context.carFont(R.font.taviraj_light)
+    private val numerals = context.carFont(R.font.cormorant_garamond_medium)
+    private val amiri = context.carFont(R.font.amiri_quran_regular)
 
     val header = LinearLayout(context)
     val speedBadge = CarSpeedometerBadgeView(context).apply {
@@ -59,36 +60,32 @@ class CarHomeView(
         visibility = View.GONE
     }
 
-    private val clockBlock = LinearLayout(context)
-    private val clockText = text(semiBold = false, color = CarPalette.TEXT)
+    private val clockText = text(numerals, CarPalette.TEXT).apply { fontFeatureSettings = "lnum" }
     private val infoColumn = LinearLayout(context)
-    private val dateText = text(semiBold = true, color = CarPalette.TEXT)
-    private val placeText = text(semiBold = false, color = CarPalette.MUTED)
-    private val weatherLineText = text(semiBold = false, color = CarPalette.MUTED)
-
-    private val pill = LinearLayout(context)
-    private val pillName = text(semiBold = true, color = CarPalette.ON_HIGHLIGHT)
-    private val pillCountdown = text(semiBold = false, color = CarPalette.ON_HIGHLIGHT_MUTED)
-    private val pillTicks = LinearLayout(context)
-    private val pillTime = text(semiBold = false, color = CarPalette.ON_HIGHLIGHT)
+    private val dateText = text(medium, CarPalette.TEXT)
+    private val placeText = text(regular, CarPalette.MUTED)
 
     private val weatherColumn = LinearLayout(context)
-    private val tempText = text(semiBold = false, color = CarPalette.TEXT)
-    private val airText = text(semiBold = false, color = CarPalette.MUTED)
+    private val tempText = text(numerals, CarPalette.TEXT).apply { fontFeatureSettings = "lnum" }
+    private val airText = text(regular, CarPalette.MUTED)
 
-    private val middle = LinearLayout(context)
+    private val body = LinearLayout(context)
+    private val dial = CarDayDialView(context)
+    private val side = LinearLayout(context)
 
-    private val ayahCard = LinearLayout(context)
-    private val ayahTitle = text(semiBold = false, color = CarPalette.MUTED)
+    private val ayahBlock = LinearLayout(context)
+    private val ayahTitle = text(regular, CarPalette.MUTED)
     private val ayahAudioButton = ImageButton(context)
     private val ayahArabic = TextView(context)
-    private val ayahTranslation = text(semiBold = false, color = CarPalette.TEXT)
+    private val ayahTranslation = text(regular, CarPalette.MUTED)
 
-    private val tileRow = LinearLayout(context)
+    private val tileList = LinearLayout(context)
     private val tiles: List<Triple<CarHomeTile, LinearLayout, TextView>>
 
     private var compact: Boolean? = null
-    private var tickSignature: Any? = null
+    private var mirrored = false
+    /** Whether the shortcuts are in pairs, for want of height. */
+    private var paired: Boolean? = null
 
     init {
         orientation = VERTICAL
@@ -97,56 +94,32 @@ class CarHomeView(
         header.gravity = Gravity.CENTER_VERTICAL
 
         infoColumn.orientation = VERTICAL
+        infoColumn.gravity = Gravity.CENTER_VERTICAL
         infoColumn.addView(dateText)
         infoColumn.addView(placeText)
-        infoColumn.addView(weatherLineText)
-        clockBlock.addView(clockText)
-        clockBlock.addView(infoColumn)
-
-        pill.orientation = HORIZONTAL
-        pill.gravity = Gravity.CENTER_VERTICAL
-        pill.isClickable = true
-        pill.isFocusable = true
-        pill.contentDescription = "All prayer times"
-        pill.setOnClickListener { onOpenPrayerTimes() }
-        val pillLeft = LinearLayout(context).apply {
-            orientation = VERTICAL
-            // Sized to their own text: stretched children would squeeze the longest label.
-            val wrap = { LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT) }
-            addView(pillName, wrap())
-            addView(pillCountdown, wrap())
-            pillTicks.orientation = HORIZONTAL
-            addView(pillTicks, wrap())
-        }
-        pill.addView(pillLeft)
-        pill.addView(pillTime)
-        pill.addView(ImageView(context).apply {
-            setImageResource(R.drawable.ic_car_chevron_right)
-            setColorFilter(CarPalette.ON_HIGHLIGHT)
-            layoutParams = LayoutParams(carDp(22), carDp(22))
-        })
+        infoColumn.setOnClickListener { onRefreshWeather() }
 
         weatherColumn.orientation = VERTICAL
         weatherColumn.gravity = Gravity.END
         weatherColumn.addView(tempText)
         weatherColumn.addView(airText)
         weatherColumn.setOnClickListener { onRefreshWeather() }
-        infoColumn.setOnClickListener { onRefreshWeather() }
         // Both refresh the weather, so both are tall enough to hit.
         weatherColumn.minimumHeight = carDp(56)
         infoColumn.minimumHeight = carDp(56)
-        infoColumn.gravity = Gravity.CENTER_VERTICAL
 
-        header.addView(clockBlock)
-        header.addView(pill)
+        header.addView(clockText)
+        header.addView(infoColumn)
         header.addView(speedBadge)
         header.addView(weatherColumn)
 
-        middle.orientation = HORIZONTAL
-        ayahCard.orientation = VERTICAL
-        ayahCard.isClickable = true
-        ayahCard.isFocusable = true
-        ayahCard.setOnClickListener { onOpenAyah() }
+        dial.contentDescription = "All prayer times"
+        dial.setOnClickListener { onOpenPrayerTimes() }
+
+        ayahBlock.orientation = VERTICAL
+        ayahBlock.isClickable = true
+        ayahBlock.isFocusable = true
+        ayahBlock.setOnClickListener { onOpenAyah() }
         val ayahHeader = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -165,45 +138,45 @@ class CarHomeView(
         ayahArabic.setTextColor(CarPalette.TEXT)
         ayahArabic.maxLines = 3
         ayahArabic.ellipsize = TextUtils.TruncateAt.END
-        ayahArabic.setAutoSizeTextTypeUniformWithConfiguration(20, 76, 2, TypedValue.COMPLEX_UNIT_DIP)
+        ayahArabic.setAutoSizeTextTypeUniformWithConfiguration(20, 64, 2, TypedValue.COMPLEX_UNIT_DIP)
 
         ayahTranslation.maxLines = 2
+        ayahTranslation.textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+        ayahTranslation.gravity = Gravity.RIGHT
 
-        ayahCard.addView(ayahHeader)
-        ayahCard.addView(ayahArabic, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        ayahCard.addView(ayahTranslation, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        ayahBlock.addView(ayahHeader)
+        ayahBlock.addView(ayahArabic, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        ayahBlock.addView(ayahTranslation, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
-        middle.addView(ayahCard, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-
-        tileRow.orientation = HORIZONTAL
+        tileList.orientation = VERTICAL
         tiles = CarHomeTile.entries.map { tile ->
-            val label = text(semiBold = true, color = CarPalette.TEXT)
+            val label = text(display, CarPalette.TEXT)
             val button = LinearLayout(context).apply {
-                orientation = HORIZONTAL
-                gravity = Gravity.CENTER
+                gravity = Gravity.CENTER_VERTICAL
                 isClickable = true
                 isFocusable = true
-                addView(ImageView(context).apply {
-                    setImageDrawable(ContextCompat.getDrawable(context, tile.iconRes)?.mutate())
-                    // A brand mark keeps its own colours: one tint would fill in its details.
-                    if (tile != CarHomeTile.YOUTUBE) setColorFilter(CarPalette.TEXT)
-                    layoutParams = LayoutParams(carDp(32), carDp(32)).apply { marginEnd = carDp(8) }
-                })
                 addView(label)
                 setOnClickListener { onTile(tile) }
             }
-            tileRow.addView(button)
             Triple(tile, button, label)
         }
 
+        side.orientation = VERTICAL
+        side.addView(ayahBlock, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        side.addView(tileList, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+
+        body.orientation = HORIZONTAL
+        body.isBaselineAligned = false
+        body.addView(dial)
+        body.addView(side)
+
         addView(header)
-        addView(middle)
-        addView(tileRow)
+        addView(body)
         setCompact(false)
     }
 
-    private fun text(semiBold: Boolean, color: Int): TextView = TextView(context).apply {
-        typeface = if (semiBold) this@CarHomeView.semiBold else regular
+    private fun text(face: Typeface, color: Int): TextView = TextView(context).apply {
+        typeface = face
         setTextColor(color)
         // Not isSingleLine: that scrolls horizontally and loses centred text on an offscreen draw.
         maxLines = 1
@@ -213,98 +186,100 @@ class CarHomeView(
 
     private fun TextView.size(dp: Float) = setTextSize(TypedValue.COMPLEX_UNIT_DIP, dp)
 
-    /** Narrow or split screens stack the date under the clock and shrink every block. */
+    /** Narrow or split screens give the dial less of the width and shrink every block. */
     fun setCompact(value: Boolean) {
         if (compact == value) return
         compact = value
         val gap = carDp(if (value) 10 else 16)
 
-        header.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, carDp(if (value) 136 else 112))
-        clockBlock.orientation = if (value) VERTICAL else HORIZONTAL
-        clockBlock.gravity = if (value) Gravity.START else Gravity.CENTER_VERTICAL
-        clockBlock.layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-        clockText.size(if (value) 34f else 84f)
+        header.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, carDp(if (value) 72 else 80))
+        clockText.size(if (value) 40f else 56f)
         clockText.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-        infoColumn.layoutParams = LayoutParams(
-            if (value) LayoutParams.MATCH_PARENT else 0,
-            LayoutParams.WRAP_CONTENT,
-            if (value) 0f else 1f
-        ).apply { marginStart = if (value) 0 else gap }
-        dateText.size(if (value) 16f else 22f)
+        infoColumn.layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = gap }
+        dateText.size(if (value) 16f else 20f)
         placeText.size(if (value) 16f else 18f)
-        weatherLineText.size(if (value) 16f else 18f)
-
-        pill.setPadding(carDp(if (value) 16 else 24), 0, carDp(if (value) 8 else 14), 0)
-        pill.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, carDp(if (value) 72 else 92))
-            .apply { marginStart = gap }
-        pillName.size(if (value) 17f else 22f)
-        pillCountdown.size(16f)
-        pillTime.size(if (value) 30f else 46f)
-        pillTime.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-            .apply {
-                marginStart = gap
-                marginEnd = carDp(4)
-            }
-
         speedBadge.layoutParams =
             LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = gap }
-
         weatherColumn.layoutParams =
             LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = gap }
-        weatherColumn.visibility = if (value) View.GONE else View.VISIBLE
-        // Compact headers fold place and weather into one line under the date.
-        placeText.visibility = if (value) View.GONE else View.VISIBLE
-        weatherLineText.visibility = if (value) View.VISIBLE else View.GONE
-        // Room for the place to wrap rather than be cut off.
-        weatherLineText.maxLines = 2
-        tempText.size(42f)
-        airText.size(17f)
+        tempText.size(if (value) 30f else 40f)
+        airText.size(16f)
 
-        middle.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply {
-            topMargin = carDp(if (value) 8 else 16)
-        }
-        middle.minimumHeight = carDp(150)
-        ayahCard.setPadding(
-            carDp(if (value) 16 else 28),
-            carDp(if (value) 10 else 16),
-            carDp(if (value) 16 else 28),
-            carDp(if (value) 12 else 20)
-        )
-        ayahTitle.size(if (value) 16f else 19f)
-        ayahTranslation.size(if (value) 16f else 24f)
+        ayahTitle.size(if (value) 16f else 18f)
+        ayahTranslation.size(if (value) 16f else 20f)
         val audio = carDp(if (value) 56 else 60)
         val audioPad = carDp(if (value) 15 else 14)
         ayahAudioButton.setPadding(audioPad, audioPad, audioPad, audioPad)
         ayahAudioButton.layoutParams = LayoutParams(audio, audio)
 
-        val tileHeight = carDp(if (value) 56 else 72)
-        tileRow.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, tileHeight).apply {
-            topMargin = carDp(if (value) 8 else 14)
-        }
-        tiles.forEachIndexed { index, (_, button, label) ->
-            // Narrow screens put the word under the icon, so it gets the tile's whole width.
-            button.orientation = if (value) VERTICAL else HORIZONTAL
-            button.layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply {
-                if (index > 0) marginStart = carDp(if (value) 6 else 14)
-            }
-            // Compact icons are smaller, to leave the word its room.
-            val icon = button.getChildAt(0)
-            icon.layoutParams = LayoutParams(carDp(if (value) 24 else 32), carDp(if (value) 24 else 32)).apply {
-                marginEnd = carDp(if (value) 0 else 8)
-            }
-            label.size(if (value) 16f else 20f)
-        }
-        applyBackgrounds()
+        paired = null
+        placeBody()
     }
 
-    private fun applyBackgrounds() {
-        val radius = if (compact == true) 18 else 28
-        ayahCard.background = roundedFill(CarPalette.CARD, radius, CarPalette.LINE)
-        tiles.forEach { (_, button, _) ->
-            button.background = roundedFill(CarPalette.CARD, if (compact == true) 16 else 22, CarPalette.LINE)
-        }
-        pill.background = roundedFill(CarPalette.HIGHLIGHT, 46)
+    /** Puts the column on the side the menu is on. */
+    fun setMirrored(value: Boolean) {
+        if (mirrored == value) return
+        mirrored = value
+        body.removeAllViews()
+        (if (value) listOf(side, dial) else listOf(dial, side)).forEach { body.addView(it) }
+        placeBody()
     }
+
+    private fun placeBody() {
+        val small = compact == true
+        val between = carDp(if (small) 10 else 28)
+        body.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply {
+            topMargin = carDp(if (small) 4 else 8)
+        }
+        dial.layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, if (small) 0.9f else 1.3f)
+        side.layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, if (small) 1.1f else 1f).apply {
+            if (mirrored) marginEnd = between else marginStart = between
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // One shortcut under another while the ayah still has room above them, two abreast if not.
+        val room = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom -
+            header.layoutParams.height
+        placeTiles(pairs = room < carDp(LIST_NEEDS))
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun placeTiles(pairs: Boolean) {
+        if (paired == pairs) return
+        paired = pairs
+        val small = compact == true
+        val height = carDp(if (small || pairs) 56 else 68)
+        tileList.removeAllViews()
+        tiles.forEach { (_, button, label) ->
+            (button.parent as? ViewGroup)?.removeView(button)
+            button.background = topRule()
+            button.setPadding(0, carDp(1), 0, 0)
+            label.size(if (small) 22f else 28f)
+            label.includeFontPadding = true
+        }
+        if (pairs) {
+            tiles.chunked(2).forEach { pair ->
+                val row = LinearLayout(context)
+                pair.forEachIndexed { index, (_, button, _) ->
+                    row.addView(
+                        button,
+                        LayoutParams(0, height, 1f).apply { if (index > 0) marginStart = carDp(8) }
+                    )
+                }
+                tileList.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            }
+        } else {
+            tiles.forEach { (_, button, _) ->
+                tileList.addView(button, LayoutParams(LayoutParams.MATCH_PARENT, height))
+            }
+        }
+    }
+
+    /** A hairline above, in place of a card round the row. */
+    private fun topRule() = LayerDrawable(
+        arrayOf(ColorDrawable(CarPalette.LINE), ColorDrawable(CarPalette.BACKGROUND))
+    ).apply { setLayerInset(1, 0, carDp(1), 0, 0) }
 
     fun bindClock(clock: String, date: String) {
         clockText.text = clock
@@ -315,45 +290,24 @@ class CarHomeView(
         placeText.text = place
         tempText.text = temperature
         airText.text = air
-        weatherLineText.text = "$temperature · $air · $place"
     }
 
-    fun bindPrayer(state: CarPrayerPill?, loadingLabel: String) {
+    fun bindPrayer(state: CarNextPrayer?, loadingLabel: String, isThai: Boolean) {
         if (state == null) {
-            pillName.text = loadingLabel
-            pillCountdown.text = ""
-            pillTime.visibility = View.GONE
-            pillTicks.removeAllViews()
-            tickSignature = null
+            dial.bind(loadingLabel, "", "", null)
+            dial.contentDescription = "All prayer times"
             return
         }
-        pillName.text = state.name
-        pillCountdown.text = state.countdown
-        pillTime.text = state.time
-        pillTime.visibility = View.VISIBLE
-        // Called every second by the clock; rebuild the ticks only when they would change.
-        val signature = listOf(state.entries, state.nextKey, state.nowMinutes, compact)
-        if (signature == tickSignature) return
-        tickSignature = signature
-        pillTicks.removeAllViews()
-        state.entries.filter { it.key != PrayerKey.SUNRISE }.forEach { entry ->
-            // Told apart by shape as well as shade: the next one is taller, a passed one is hollow.
-            val next = entry.key == state.nextKey
-            val passed = !next && entry.minutesOfDay < state.nowMinutes
-            val shape = when {
-                next -> roundedFill(CarPalette.ON_HIGHLIGHT, 2)
-                passed -> roundedFill(Color.TRANSPARENT, 2, CarPalette.ON_HIGHLIGHT_SOFT)
-                else -> roundedFill(CarPalette.ON_HIGHLIGHT_SOFT, 2)
-            }
-            pillTicks.addView(View(context).apply {
-                background = shape
-                layoutParams = LayoutParams(carDp(if (compact == true) 13 else 22), carDp(if (next) 9 else 5)).apply {
-                    marginEnd = carDp(3)
-                    topMargin = carDp(3)
-                    gravity = Gravity.BOTTOM
-                }
-            })
+        dial.bind(
+            state.name,
+            state.time,
+            state.countdown,
+            CarDayDialView.Model(state.entries, state.nextKey, state.nowMinutes, isThai)
+        )
+        val times = DayDial.prayers(state.entries).joinToString(", ") {
+            "${if (isThai) it.key.thLabel else it.key.enLabel} ${it.timeText}"
         }
+        dial.contentDescription = "All prayer times. ${state.name} ${state.time} ${state.countdown}. $times"
     }
 
     fun bindAyah(title: String, arabic: String, translation: String, playing: Boolean) {
@@ -373,4 +327,8 @@ class CarHomeView(
         }
     }
 
+    private companion object {
+        /** Height under the header, in dp, from which the shortcuts are a single list. */
+        const val LIST_NEEDS = 450
+    }
 }

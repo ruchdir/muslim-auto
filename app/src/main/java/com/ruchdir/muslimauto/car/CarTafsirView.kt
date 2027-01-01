@@ -18,7 +18,7 @@ internal class CarTafsirView(
     private val title = context.pageTitle()
     private val source = context.pageSubtitle()
     private val reader = TafsirReader(context, arabicFace, textFace).apply {
-        background = roundedFill(CarPalette.CARD, 24, CarPalette.LINE)
+        background = roundedFill(CarPalette.CARD, CarPage.CORNER, CarPalette.LINE)
         clipToOutline = true
     }
     private val partButtons = TafsirPart.entries.associateWith { part ->
