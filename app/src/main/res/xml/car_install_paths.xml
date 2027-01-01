@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the copy of this app's own APK that is handed to the system installer. -->
+<paths>
+    <cache-path name="car_install" path="car-install/" />
+</paths>

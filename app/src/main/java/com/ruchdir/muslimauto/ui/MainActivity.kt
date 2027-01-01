@@ -706,6 +706,7 @@ private fun MuslimAutoCompanionScreen() {
         val isBatteryUnrestricted = isMuslimAutoBatteryUnrestricted(context)
         AndroidAutoHelpSheet(
             strings = strings,
+            isThai = uiState.language == AppLanguage.TH,
             isBatteryUnrestricted = isBatteryUnrestricted,
             reduceMotion = reduceMotion,
             onDismiss = { showCarListHelp = false },
@@ -2813,6 +2814,7 @@ private fun SettingsPageContent(
 @Composable
 private fun AndroidAutoHelpSheet(
     strings: AppStrings,
+    isThai: Boolean,
     isBatteryUnrestricted: Boolean,
     reduceMotion: Boolean,
     onDismiss: () -> Unit,
@@ -2828,6 +2830,7 @@ private fun AndroidAutoHelpSheet(
             ) {
                 AndroidAutoHelpBody(
                     strings = strings,
+                    isThai = isThai,
                     isBatteryUnrestricted = isBatteryUnrestricted,
                     onOpenMuslimAutoBatterySettings = onOpenMuslimAutoBatterySettings,
                     onOpenAndroidAuto = onOpenAndroidAuto,
@@ -2844,6 +2847,7 @@ private fun AndroidAutoHelpSheet(
         ) {
             AndroidAutoHelpBody(
                 strings = strings,
+                isThai = isThai,
                 isBatteryUnrestricted = isBatteryUnrestricted,
                 onOpenMuslimAutoBatterySettings = onOpenMuslimAutoBatterySettings,
                 onOpenAndroidAuto = onOpenAndroidAuto,
@@ -2856,6 +2860,7 @@ private fun AndroidAutoHelpSheet(
 @Composable
 private fun AndroidAutoHelpBody(
     strings: AppStrings,
+    isThai: Boolean,
     isBatteryUnrestricted: Boolean,
     onOpenMuslimAutoBatterySettings: () -> Unit,
     onOpenAndroidAuto: () -> Unit,
@@ -2880,6 +2885,7 @@ private fun AndroidAutoHelpBody(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        CarListingCard(isThai = isThai, always = true)
         Surface(
             shape = RoundedCornerShape(8.dp),
             color = if (isBatteryUnrestricted) {

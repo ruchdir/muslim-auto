@@ -201,6 +201,8 @@ fun HomeLandingWorkspace(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        CarListingCard(isThai = isThai)
+
         HomeHeader(
             ambient = ambient,
             strings = strings,
