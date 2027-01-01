@@ -16,10 +16,12 @@ enum class DashMode {
     BROWSER
 }
 
-/** The phone's two tabs. */
+/** The phone's tabs, in the order of the bottom bar. The Qur'an and car tabs exist only on the phone. */
 enum class PhoneTab {
     HOME,
-    BROWSER
+    QURAN,
+    BROWSER,
+    CAR
 }
 
 data class StatusBanner(
@@ -88,13 +90,26 @@ object DashBridgeController {
         _uiState.update { it.copy(themeMode = themeMode) }
     }
 
+    /** Home and YouTube are shared with the car; the other tabs leave the car screen as it is. */
     fun selectPhoneTab(tab: PhoneTab) {
-        setMode(if (tab == PhoneTab.BROWSER) DashMode.BROWSER else DashMode.HOME)
+        when (tab) {
+            PhoneTab.HOME -> setMode(DashMode.HOME)
+            PhoneTab.BROWSER -> setMode(DashMode.BROWSER)
+            PhoneTab.QURAN, PhoneTab.CAR -> _uiState.update { it.copy(phoneTab = tab, statusBanner = null) }
+        }
+        if (tab == PhoneTab.HOME) _uiState.update { it.copy(phoneTab = PhoneTab.HOME) }
     }
 
     fun setMode(mode: DashMode) {
-        val phoneTab = if (mode == DashMode.BROWSER) PhoneTab.BROWSER else PhoneTab.HOME
-        _uiState.update { it.copy(mode = mode, phoneTab = phoneTab, statusBanner = null) }
+        _uiState.update {
+            // The car going home must not pull the phone off a tab the car does not have.
+            val phoneTab = when {
+                mode == DashMode.BROWSER -> PhoneTab.BROWSER
+                it.phoneTab == PhoneTab.BROWSER -> PhoneTab.HOME
+                else -> it.phoneTab
+            }
+            it.copy(mode = mode, phoneTab = phoneTab, statusBanner = null)
+        }
     }
 
     /** Records where the page has gone by itself. */

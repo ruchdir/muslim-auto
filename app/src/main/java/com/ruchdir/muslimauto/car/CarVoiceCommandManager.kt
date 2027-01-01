@@ -23,6 +23,7 @@ import com.ruchdir.muslimauto.home.QuranSurahUiState
 import com.ruchdir.muslimauto.state.AppLanguage
 import com.ruchdir.muslimauto.state.DashBridgeController
 import com.ruchdir.muslimauto.state.DashMode
+import com.ruchdir.muslimauto.state.PhoneTab
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -1230,7 +1231,7 @@ object CarVoiceCommandManager {
 
             // === 6. APP MODES ===
             matchesAny(lower, "หน้าแรก", "หน้าหลัก", "กลับหน้าแรก", "home") -> {
-                DashBridgeController.setMode(DashMode.HOME)
+                DashBridgeController.selectPhoneTab(PhoneTab.HOME)
                 if (isThai) "✓ กลับหน้าหลัก Muslim Auto" else "✓ Switched to Car Home"
             }
             // === 7. EXPLICIT YOUTUBE (REQUIRES YOUTUBE KEYWORD) ===

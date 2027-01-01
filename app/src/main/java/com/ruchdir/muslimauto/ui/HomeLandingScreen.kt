@@ -13,7 +13,6 @@ import com.ruchdir.muslimauto.home.QuranDivision
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -23,7 +22,6 @@ import androidx.compose.material.icons.rounded.OfflinePin
 import com.ruchdir.muslimauto.home.TafsirRepository
 import com.ruchdir.muslimauto.R
 import androidx.compose.ui.res.painterResource
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.BorderStroke
@@ -136,7 +134,9 @@ import com.ruchdir.muslimauto.home.QuranSurahRepository
 import com.ruchdir.muslimauto.home.QuranSurahUiState
 import com.ruchdir.muslimauto.home.QuranUiState
 import com.ruchdir.muslimauto.state.AppStrings
+import com.ruchdir.muslimauto.state.DashBridgeController
 import com.ruchdir.muslimauto.state.DashBridgeUiState
+import com.ruchdir.muslimauto.state.PhoneTab
 import com.ruchdir.muslimauto.ui.theme.AmiriFontFamily
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoColors
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoFontFamily
@@ -159,27 +159,10 @@ fun HomeLandingWorkspace(
     val scope = rememberCoroutineScope()
     val ambient by AmbientDashboardRepository.state.collectAsStateWithLifecycle()
     val quranState by QuranRepository.state.collectAsStateWithLifecycle()
-    val surahState by QuranSurahRepository.state.collectAsStateWithLifecycle()
     var isQuranFullscreen by remember { mutableStateOf(false) }
     var isQuranBookmarksDialogOpen by remember { mutableStateOf(false) }
-    var isQuranSurahsDialogOpen by remember { mutableStateOf(false) }
-    var isSurahKaraokeOpen by remember { mutableStateOf(false) }
-    // A Surah opened to read its Tafsir, without starting the recitation.
-    var readingSurah by rememberSaveable { mutableStateOf<Int?>(null) }
-    var isFavoritesOpen by rememberSaveable { mutableStateOf(false) }
-    var isQuranSearchOpen by rememberSaveable { mutableStateOf(false) }
     var isQiblaDialogOpen by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
-
-    LaunchedEffect(Unit) {
-        com.ruchdir.muslimauto.car.CarVoiceCommandManager.uiActions.collect { action ->
-            when (action) {
-                com.ruchdir.muslimauto.car.VoiceUiAction.OPEN_KARAOKE -> isSurahKaraokeOpen = true
-                com.ruchdir.muslimauto.car.VoiceUiAction.CLOSE_KARAOKE -> isSurahKaraokeOpen = false
-                else -> Unit
-            }
-        }
-    }
 
     LaunchedEffect(Unit) {
         QuranSurahRepository.initialize(context)
@@ -201,8 +184,6 @@ fun HomeLandingWorkspace(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        CarListingCard(isThai = isThai)
-
         HomeHeader(
             ambient = ambient,
             strings = strings,
@@ -219,22 +200,6 @@ fun HomeLandingWorkspace(
         )
 
         QiblaRow(ambient = ambient, isThai = isThai, onClick = { isQiblaDialogOpen = true })
-
-        QuranSurahQuickTopBar(
-            surahState = surahState,
-            strings = strings,
-            isThai = isThai,
-            onOpenSurahList = { isQuranSurahsDialogOpen = true },
-            onOpenKaraokeFullscreen = { isSurahKaraokeOpen = true },
-            onRandomSurah = { QuranSurahRepository.playRandomAyah(context) },
-            onTogglePlayStop = { QuranSurahRepository.togglePlayPauseHome(context) }
-        )
-
-        PhoneSmartCockpitHub(
-            ambient = ambient,
-            isThai = isThai,
-            now = now
-        )
 
         QuranDailyCard(
             quranState = quranState,
@@ -261,6 +226,12 @@ fun HomeLandingWorkspace(
         DuaSectionCard(
             strings = strings,
             uiState = uiState
+        )
+
+        PhoneSmartCockpitHub(
+            ambient = ambient,
+            isThai = isThai,
+            now = now
         )
 
         WeatherPanel(ambient = ambient, strings = strings, isThai = isThai)
@@ -294,105 +265,12 @@ fun HomeLandingWorkspace(
             },
             onOpenSurahList = {
                 isQuranFullscreen = false
-                isQuranSurahsDialogOpen = true
+                DashBridgeController.selectPhoneTab(PhoneTab.QURAN)
             },
             onToggleAudio = {
                 QuranRepository.toggleAudio(context, uiState.language)
             },
             onDismiss = { isQuranFullscreen = false }
-        )
-    }
-
-    if (isQuranSurahsDialogOpen) {
-        ActivityOverlay(onDismiss = { isQuranSurahsDialogOpen = false }) {
-        QuranSurahsDialog(
-            surahState = surahState,
-            strings = strings,
-            isThai = isThai,
-            onPlayToggleSurah = { num ->
-                // Tapping a Surah goes into it, reading it if it was not already.
-                if (surahState.playingSurahNumber != num || surahState.isPaused) {
-                    QuranSurahRepository.playOrToggleSurah(context, num)
-                }
-                isSurahKaraokeOpen = true
-            },
-            onTogglePauseResume = {
-                QuranSurahRepository.togglePauseResume(context)
-            },
-            onSeekTo = { ms ->
-                QuranSurahRepository.seekTo(ms)
-            },
-            onNextSurah = {
-                QuranSurahRepository.playNextSurah(context)
-            },
-            onPreviousSurah = {
-                QuranSurahRepository.playPreviousSurah(context)
-            },
-            onStopSurah = {
-                QuranSurahRepository.stopPlayback()
-            },
-            onDownloadSurah = { num ->
-                QuranSurahRepository.downloadSurah(context, num)
-            },
-            onDeleteSurah = { num ->
-                QuranSurahRepository.deleteDownloadedSurah(context, num)
-            },
-            onDownloadAll = {
-                QuranSurahRepository.downloadAllSurahs(context)
-            },
-            onCancelAllDownloads = {
-                QuranSurahRepository.cancelAllDownloads()
-            },
-            onSelectReciter = { reciterId ->
-                QuranSurahRepository.selectReciter(context, reciterId)
-            },
-            onOpenKaraokeFullscreen = {
-                isSurahKaraokeOpen = true
-            },
-            onOpenTafsir = { number -> readingSurah = number },
-            onOpenFavorites = { isFavoritesOpen = true },
-            onOpenSearch = { isQuranSearchOpen = true },
-            onDismiss = { isQuranSurahsDialogOpen = false }
-        )
-        }
-    }
-
-
-    if (isFavoritesOpen) {
-        ActivityOverlay(onDismiss = { isFavoritesOpen = false }) {
-            FavoritesScreen(isThai = isThai, onClose = { isFavoritesOpen = false })
-        }
-    }
-
-    if (isQuranSearchOpen) {
-        ActivityOverlay(onDismiss = { isQuranSearchOpen = false }) {
-            QuranSearchScreen(
-                surahs = surahState.surahs,
-                isThai = isThai,
-                onPlaySurah = { number ->
-                    isQuranSearchOpen = false
-                    QuranSurahRepository.playOrToggleSurah(context, number, startFromBeginning = true)
-                    isSurahKaraokeOpen = true
-                },
-                onPlayAyah = { number, ayah ->
-                    isQuranSearchOpen = false
-                    QuranSurahRepository.playFromAyah(context, number, ayah)
-                    isSurahKaraokeOpen = true
-                },
-                onClose = { isQuranSearchOpen = false }
-            )
-        }
-    }
-
-    if (readingSurah != null || (isSurahKaraokeOpen && surahState.playingSurahNumber != null)) {
-        QuranSurahKaraokeDialog(
-            surahState = surahState,
-            isThai = isThai,
-            browseSurah = readingSurah,
-            onDismiss = {
-                readingSurah = null
-                isSurahKaraokeOpen = false
-            }
         )
     }
 
@@ -423,138 +301,90 @@ fun HomeLandingWorkspace(
     }
 }
 
+/**
+ * The Qur'an tab: every Surah straight away. [isKaraokeOpen] is held by the caller because a voice
+ * command can ask for it from any tab.
+ */
 @Composable
-private fun QuranSurahQuickTopBar(
-    surahState: QuranSurahUiState,
+fun QuranWorkspace(
+    uiState: DashBridgeUiState,
     strings: AppStrings,
-    isThai: Boolean,
-    onOpenSurahList: () -> Unit,
-    onOpenKaraokeFullscreen: () -> Unit,
-    onRandomSurah: () -> Unit,
-    onTogglePlayStop: () -> Unit
+    isKaraokeOpen: Boolean,
+    onKaraokeOpenChange: (Boolean) -> Unit
 ) {
-    val playingSurah = surahState.playingSurahNumber?.let { num ->
-        surahState.surahs.firstOrNull { it.number == num }
-    }
-    val reciterName = if (isThai) {
-        (surahState.playingReciter ?: surahState.activeReciter).nameTh
-    } else {
-        (surahState.playingReciter ?: surahState.activeReciter).nameEn
-    }
-    val titleText = if (playingSurah != null) {
-        val statusSuffix = when {
-            surahState.isPaused -> {
-                val timeStr = formatSurahTime(surahState.positionMs)
-                if (isThai) "พักไว้ $timeStr" else "Paused $timeStr"
+    val context = LocalContext.current
+    val surahState by QuranSurahRepository.state.collectAsStateWithLifecycle()
+    // A Surah opened to read its Tafsir, without starting the recitation.
+    var readingSurah by rememberSaveable { mutableStateOf<Int?>(null) }
+    var isFavoritesOpen by rememberSaveable { mutableStateOf(false) }
+    var isQuranSearchOpen by rememberSaveable { mutableStateOf(false) }
+    val isThai = uiState.language.code == "th"
+
+    LaunchedEffect(Unit) { QuranSurahRepository.initialize(context) }
+
+    QuranSurahsPage(
+        surahState = surahState,
+        strings = strings,
+        isThai = isThai,
+        onPlayToggleSurah = { num ->
+            // Tapping a Surah goes into it, reading it if it was not already.
+            if (surahState.playingSurahNumber != num || surahState.isPaused) {
+                QuranSurahRepository.playOrToggleSurah(context, num)
             }
-            else -> reciterName
+            onKaraokeOpenChange(true)
+        },
+        onTogglePauseResume = { QuranSurahRepository.togglePauseResume(context) },
+        onSeekTo = { ms -> QuranSurahRepository.seekTo(ms) },
+        onNextSurah = { QuranSurahRepository.playNextSurah(context) },
+        onPreviousSurah = { QuranSurahRepository.playPreviousSurah(context) },
+        onStopSurah = { QuranSurahRepository.stopPlayback() },
+        onDownloadSurah = { num -> QuranSurahRepository.downloadSurah(context, num) },
+        onDeleteSurah = { num -> QuranSurahRepository.deleteDownloadedSurah(context, num) },
+        onDownloadAll = { QuranSurahRepository.downloadAllSurahs(context) },
+        onCancelAllDownloads = { QuranSurahRepository.cancelAllDownloads() },
+        onSelectReciter = { reciterId -> QuranSurahRepository.selectReciter(context, reciterId) },
+        onOpenKaraokeFullscreen = { onKaraokeOpenChange(true) },
+        onOpenTafsir = { number -> readingSurah = number },
+        onOpenFavorites = { isFavoritesOpen = true },
+        onOpenSearch = { isQuranSearchOpen = true }
+    )
+
+    if (isFavoritesOpen) {
+        ActivityOverlay(onDismiss = { isFavoritesOpen = false }) {
+            FavoritesScreen(isThai = isThai, onClose = { isFavoritesOpen = false })
         }
-        "${playingSurah.number}. ${playingSurah.nameSimple}\n$statusSuffix"
-    } else {
-        "${strings.surahListTitle}\n$reciterName"
     }
 
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = if (playingSurah != null) MuslimAutoColors.SurfaceElevated else MuslimAutoColors.SurfaceBase,
-        border = BorderStroke(
-            1.dp,
-            if (playingSurah != null) MuslimAutoColors.BorderStrong else MuslimAutoColors.BorderSubtle
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onOpenSurahList)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 56.dp)
-                .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                contentDescription = strings.surahListTitle,
-                tint = when {
-                    playingSurah != null && surahState.isPaused -> MuslimAutoColors.TextSecondary
-                    playingSurah != null -> MuslimAutoColors.StatusGreen
-                    else -> MuslimAutoColors.AccentCyan
+    if (isQuranSearchOpen) {
+        ActivityOverlay(onDismiss = { isQuranSearchOpen = false }) {
+            QuranSearchScreen(
+                surahs = surahState.surahs,
+                isThai = isThai,
+                onPlaySurah = { number ->
+                    isQuranSearchOpen = false
+                    QuranSurahRepository.playOrToggleSurah(context, number, startFromBeginning = true)
+                    onKaraokeOpenChange(true)
                 },
-                modifier = Modifier.size(20.dp)
+                onPlayAyah = { number, ayah ->
+                    isQuranSearchOpen = false
+                    QuranSurahRepository.playFromAyah(context, number, ayah)
+                    onKaraokeOpenChange(true)
+                },
+                onClose = { isQuranSearchOpen = false }
             )
-            Spacer(Modifier.width(4.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = titleText.substringBefore('\n'),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MuslimAutoColors.TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = titleText.substringAfter('\n'),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MuslimAutoColors.TextSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (playingSurah != null) {
-                IconButton(
-                    onClick = onOpenKaraokeFullscreen,
-                    modifier = Modifier.size(42.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.OpenInFull,
-                        contentDescription = if (isThai) "เต็มจอคาราโอเกะ" else "Fullscreen Karaoke",
-                        tint = MuslimAutoColors.AccentCyan,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-            }
-            IconButton(
-                onClick = onRandomSurah,
-                modifier = Modifier.size(42.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Shuffle,
-                    contentDescription = strings.randomNewAyahBtn,
-                    tint = MuslimAutoColors.TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            IconButton(
-                onClick = onTogglePlayStop,
-                modifier = Modifier.size(44.dp)
-            ) {
-                when {
-                    surahState.isAudioPreparing -> CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                    playingSurah != null && !surahState.isPaused -> Icon(
-                        imageVector = Icons.Rounded.Pause,
-                        contentDescription = if (isThai) "พักการเล่น" else "Pause",
-                        tint = MuslimAutoColors.StatusGreen,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    playingSurah != null && surahState.isPaused -> Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = if (isThai) "เล่นต่อ" else "Resume",
-                        tint = MuslimAutoColors.TextSecondary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    else -> Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = strings.listenDuaBtn,
-                        tint = MuslimAutoColors.TextPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
         }
+    }
+
+    if (readingSurah != null || (isKaraokeOpen && surahState.playingSurahNumber != null)) {
+        QuranSurahKaraokeDialog(
+            surahState = surahState,
+            isThai = isThai,
+            browseSurah = readingSurah,
+            onDismiss = {
+                readingSurah = null
+                onKaraokeOpenChange(false)
+            }
+        )
     }
 }
 
@@ -1252,7 +1082,7 @@ private fun QuranBookmarksDialog(
 }
 
 @Composable
-internal fun QuranSurahsDialog(
+internal fun QuranSurahsPage(
     surahState: QuranSurahUiState,
     strings: AppStrings,
     isThai: Boolean,
@@ -1270,8 +1100,7 @@ internal fun QuranSurahsDialog(
     onOpenKaraokeFullscreen: () -> Unit,
     onOpenTafsir: (Int) -> Unit,
     onOpenFavorites: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onDismiss: () -> Unit
+    onOpenSearch: () -> Unit
 ) {
     var onlyOffline by remember { mutableStateOf(false) }
     var showDownloadAllConfirm by remember { mutableStateOf(false) }
@@ -1284,17 +1113,11 @@ internal fun QuranSurahsDialog(
         surahState.surahs.firstOrNull { it.number == num }
     }
 
-    BackHandler(onBack = onDismiss)
-
-    // Shown in an ActivityOverlay, over the app's header and bottom bar, not in a Dialog window,
-    // which could overhang the bottom of the screen and cut off the mini player.
     Surface(modifier = Modifier.fillMaxSize(), color = MuslimAutoColors.Canvas) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Header
@@ -1303,13 +1126,6 @@ internal fun QuranSurahsDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = strings.closeLabel,
-                        tint = MuslimAutoColors.TextPrimary
-                    )
-                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (isThai) "อัลกุรอาน" else "Qur'an",

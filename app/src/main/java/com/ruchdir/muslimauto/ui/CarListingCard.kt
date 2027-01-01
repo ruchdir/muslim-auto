@@ -32,12 +32,9 @@ import kotlinx.coroutines.launch
 
 private enum class Step { NONE, PREPARING, ALLOW_FIRST, FAILED }
 
-/**
- * The "show on the car screen" button. On the home screen it appears only while the car cannot see
- * the app; the Android Auto guide passes [always] to show what Android has recorded as well.
- */
+/** The "show on the car screen" button, with what Android has recorded about the install. */
 @Composable
-internal fun CarListingCard(isThai: Boolean, always: Boolean = false) {
+internal fun CarListingCard(isThai: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var source by remember { mutableStateOf(CarListing.source(context)) }
@@ -46,8 +43,6 @@ internal fun CarListingCard(isThai: Boolean, always: Boolean = false) {
         source = CarListing.source(context)
         if (source.shownOnCar) CarListing.clearCopy(context)
     }
-    if (source.shownOnCar && !always) return
-
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),

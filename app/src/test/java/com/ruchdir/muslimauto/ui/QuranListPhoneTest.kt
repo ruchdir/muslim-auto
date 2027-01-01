@@ -43,14 +43,14 @@ class QuranListPhoneTest {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
             DashBridgeTheme {
-                QuranSurahsDialog(
+                QuranSurahsPage(
                     surahState = state,
                     strings = stringsFor(AppLanguage.TH),
                     isThai = true,
                     onPlayToggleSurah = {}, onTogglePauseResume = {}, onSeekTo = {}, onNextSurah = {},
                     onPreviousSurah = {}, onStopSurah = {}, onDownloadSurah = {}, onDeleteSurah = {},
                     onDownloadAll = {}, onCancelAllDownloads = {}, onSelectReciter = {},
-                    onOpenKaraokeFullscreen = {}, onOpenTafsir = {}, onOpenFavorites = {}, onOpenSearch = {}, onDismiss = {}
+                    onOpenKaraokeFullscreen = {}, onOpenTafsir = {}, onOpenFavorites = {}, onOpenSearch = {}
                 )
             }
         }

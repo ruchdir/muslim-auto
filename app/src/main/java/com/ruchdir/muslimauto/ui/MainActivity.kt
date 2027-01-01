@@ -29,6 +29,10 @@ import androidx.compose.runtime.key
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.ui.semantics.stateDescription
+import com.ruchdir.muslimauto.car.VoiceUiAction
+import com.ruchdir.muslimauto.update.CarListing
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -99,7 +103,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -114,7 +117,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -233,7 +235,7 @@ private fun MuslimAutoCompanionScreen() {
         mutableStateOf(PhoneWebViewHolder.isPlaying() || FloatingPlayer.isShowing)
     }
     var showOverlayPrompt by remember { mutableStateOf(false) }
-    var showCarListHelp by remember { mutableStateOf(false) }
+    var isKaraokeOpen by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
     val reduceMotion = remember {
         Settings.Global.getFloat(
@@ -550,6 +552,20 @@ private fun MuslimAutoCompanionScreen() {
         }
     }
 
+    // Voice can ask for the full-screen Ayah from any tab; it is shown from the Qur'an tab.
+    LaunchedEffect(Unit) {
+        CarVoiceCommandManager.uiActions.collect { action ->
+            when (action) {
+                VoiceUiAction.OPEN_KARAOKE -> {
+                    isKaraokeOpen = true
+                    DashBridgeController.selectPhoneTab(PhoneTab.QURAN)
+                }
+                VoiceUiAction.CLOSE_KARAOKE -> isKaraokeOpen = false
+                else -> Unit
+            }
+        }
+    }
+
     Scaffold(
         // The full-screen browser covers this, so a screen reader should not reach it.
         modifier = if (isPhoneFullscreen) Modifier.clearAndSetSemantics {} else Modifier,
@@ -558,6 +574,7 @@ private fun MuslimAutoCompanionScreen() {
             MinimalBottomAppBar(
                 activeTab = uiState.phoneTab,
                 strings = strings,
+                isThai = uiState.language == AppLanguage.TH,
                 onSelectTab = { selected ->
                     DashBridgeController.selectPhoneTab(selected)
                 }
@@ -579,7 +596,7 @@ private fun MuslimAutoCompanionScreen() {
                 isVoiceListening = voiceState.phase == VoicePhase.LISTENING,
                 isWakeArmed = wakeState.isListening,
                 onTriggerVoice = triggerVoiceCommand,
-                onOpenHelp = { showCarListHelp = true },
+                onOpenHelp = { DashBridgeController.selectPhoneTab(PhoneTab.CAR) },
                 onOpenSettings = { showSettingsSheet = true }
             )
 
@@ -629,6 +646,18 @@ private fun MuslimAutoCompanionScreen() {
                         )
                     }
 
+                    PhoneTab.QURAN -> QuranWorkspace(
+                        uiState = uiState,
+                        strings = strings,
+                        isKaraokeOpen = isKaraokeOpen,
+                        onKaraokeOpenChange = { isKaraokeOpen = it }
+                    )
+
+                    PhoneTab.CAR -> CarScreenWorkspace(
+                        strings = strings,
+                        isThai = uiState.language == AppLanguage.TH
+                    )
+
                     PhoneTab.BROWSER -> {
                         YouTubeWorkspace(
                             uiState = uiState,
@@ -668,7 +697,7 @@ private fun MuslimAutoCompanionScreen() {
             isThai = uiState.language == AppLanguage.TH,
             onOpenAndroidAutoGuide = {
                 showSettingsSheet = false
-                showCarListHelp = true
+                DashBridgeController.selectPhoneTab(PhoneTab.CAR)
             },
             onDismiss = { showSettingsSheet = false }
         ) { page ->
@@ -700,20 +729,6 @@ private fun MuslimAutoCompanionScreen() {
             onRequestMicPermission = requestWakePermissionsAndEnable
         )
         }
-    }
-
-    if (showCarListHelp) {
-        val isBatteryUnrestricted = isMuslimAutoBatteryUnrestricted(context)
-        AndroidAutoHelpSheet(
-            strings = strings,
-            isThai = uiState.language == AppLanguage.TH,
-            isBatteryUnrestricted = isBatteryUnrestricted,
-            reduceMotion = reduceMotion,
-            onDismiss = { showCarListHelp = false },
-            onOpenMuslimAutoBatterySettings = { openMuslimAutoAppDetails(context) },
-            onOpenAndroidAuto = { openAndroidAuto(context) },
-            onOpenAndroidAutoDetails = { openAndroidAutoAppDetails(context) }
-        )
     }
 
     LaunchedEffect(isPhoneFullscreen) {
@@ -1141,8 +1156,13 @@ private fun PhoneVoiceCommandDialog(
 private fun MinimalBottomAppBar(
     activeTab: PhoneTab,
     strings: AppStrings,
+    isThai: Boolean,
     onSelectTab: (PhoneTab) -> Unit
 ) {
+    // A dot on the car tab while the car cannot see the app.
+    val context = LocalContext.current
+    var carSeesApp by remember { mutableStateOf(CarListing.source(context).shownOnCar) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { carSeesApp = CarListing.source(context).shownOnCar }
     Surface(
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp
@@ -1167,12 +1187,31 @@ private fun MinimalBottomAppBar(
                     onClick = { onSelectTab(PhoneTab.HOME) }
                 )
                 MinimalNavItem(
+                    iconRes = R.drawable.ic_nav_quran,
+                    label = if (isThai) "อัลกุรอาน" else "Qur'an",
+                    selected = activeTab == PhoneTab.QURAN,
+                    showStatusDot = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onSelectTab(PhoneTab.QURAN) }
+                )
+                MinimalNavItem(
                     iconRes = R.drawable.ic_nav_youtube,
                     label = "YouTube",
                     selected = activeTab == PhoneTab.BROWSER,
                     showStatusDot = false,
                     modifier = Modifier.weight(1f),
                     onClick = { onSelectTab(PhoneTab.BROWSER) }
+                )
+                MinimalNavItem(
+                    iconRes = R.drawable.ic_nav_car,
+                    label = if (isThai) "จอรถ" else "Car screen",
+                    selected = activeTab == PhoneTab.CAR,
+                    showStatusDot = !carSeesApp,
+                    statusDescription = if (carSeesApp) null else {
+                        if (isThai) "จอรถยังมองไม่เห็นแอพ" else "The car can't see the app yet"
+                    },
+                    modifier = Modifier.weight(1f),
+                    onClick = { onSelectTab(PhoneTab.CAR) }
                 )
             }
         }
@@ -1186,6 +1225,7 @@ private fun MinimalNavItem(
     selected: Boolean,
     showStatusDot: Boolean,
     modifier: Modifier = Modifier,
+    statusDescription: String? = null,
     onClick: () -> Unit
 ) {
     val tintColor = if (selected) {
@@ -1197,6 +1237,7 @@ private fun MinimalNavItem(
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .semantics { if (statusDescription != null) stateDescription = statusDescription }
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -1220,7 +1261,7 @@ private fun MinimalNavItem(
                     modifier = Modifier
                         .size(7.dp)
                         .clip(CircleShape)
-                        .background(MuslimAutoColors.StatusGreen)
+                        .background(MuslimAutoColors.StatusAmber)
                 )
             }
         }
@@ -2811,50 +2852,22 @@ private fun SettingsPageContent(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+/** The car tab: whether the car can see the app, and what to set so that it does. Phone only. */
 @Composable
-private fun AndroidAutoHelpSheet(
-    strings: AppStrings,
-    isThai: Boolean,
-    isBatteryUnrestricted: Boolean,
-    reduceMotion: Boolean,
-    onDismiss: () -> Unit,
-    onOpenMuslimAutoBatterySettings: () -> Unit,
-    onOpenAndroidAuto: () -> Unit,
-    onOpenAndroidAutoDetails: () -> Unit
-) {
-    if (reduceMotion) {
-        Dialog(onDismissRequest = onDismiss) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MuslimAutoColors.SurfaceElevated
-            ) {
-                AndroidAutoHelpBody(
-                    strings = strings,
-                    isThai = isThai,
-                    isBatteryUnrestricted = isBatteryUnrestricted,
-                    onOpenMuslimAutoBatterySettings = onOpenMuslimAutoBatterySettings,
-                    onOpenAndroidAuto = onOpenAndroidAuto,
-                    onOpenAndroidAutoDetails = onOpenAndroidAutoDetails
-                )
-            }
-        }
-    } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            containerColor = MuslimAutoColors.SurfaceElevated,
-            contentColor = MuslimAutoColors.TextPrimary,
-            dragHandle = { BottomSheetDefaults.DragHandle() }
-        ) {
-            AndroidAutoHelpBody(
-                strings = strings,
-                isThai = isThai,
-                isBatteryUnrestricted = isBatteryUnrestricted,
-                onOpenMuslimAutoBatterySettings = onOpenMuslimAutoBatterySettings,
-                onOpenAndroidAuto = onOpenAndroidAuto,
-                onOpenAndroidAutoDetails = onOpenAndroidAutoDetails
-            )
-        }
+private fun CarScreenWorkspace(strings: AppStrings, isThai: Boolean) {
+    val context = LocalContext.current
+    var isBatteryUnrestricted by remember { mutableStateOf(isMuslimAutoBatteryUnrestricted(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        isBatteryUnrestricted = isMuslimAutoBatteryUnrestricted(context)
     }
+    AndroidAutoHelpBody(
+        strings = strings,
+        isThai = isThai,
+        isBatteryUnrestricted = isBatteryUnrestricted,
+        onOpenMuslimAutoBatterySettings = { openMuslimAutoAppDetails(context) },
+        onOpenAndroidAuto = { openAndroidAuto(context) },
+        onOpenAndroidAutoDetails = { openAndroidAutoAppDetails(context) }
+    )
 }
 
 @Composable
@@ -2868,11 +2881,9 @@ private fun AndroidAutoHelpBody(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(top = 8.dp, bottom = 24.dp)
-            .navigationBarsPadding(),
+            .padding(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
@@ -2885,7 +2896,7 @@ private fun AndroidAutoHelpBody(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        CarListingCard(isThai = isThai, always = true)
+        CarListingCard(isThai = isThai)
         Surface(
             shape = RoundedCornerShape(8.dp),
             color = if (isBatteryUnrestricted) {
