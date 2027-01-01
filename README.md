@@ -108,3 +108,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-aa-dhu.ps1
 
 - The Thai Tafsir translation is machine-made and has not been reviewed. Review it before giving the app to others.
 - A YouTube page on the car screen would not pass Google Play's review; the app is for sideloading.
+
+---
+
+## License
+
+The code and artwork are under the [MIT License](LICENSE). Fonts, data and recordings have their own terms, and some have rights that are not yet established: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
