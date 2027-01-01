@@ -1,0 +1,110 @@
+name: Build & Publish Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v0.0.1)"
+        required: true
+        default: "v0.0.1"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Install Android SDK 37 platform and build-tools
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MUSLIMAUTO_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MUSLIMAUTO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MUSLIMAUTO_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MUSLIMAUTO_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Using persistent repository release keystore from GitHub Secrets."
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/muslimauto-release.jks"
+            cat <<EOF > keystore.properties
+          storeFile=$RUNNER_TEMP/muslimauto-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          else
+            echo "Warning: MUSLIMAUTO_KEYSTORE_BASE64 secret not set; generating ephemeral keystore."
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/muslimauto-release.jks" \
+              -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias muslimauto \
+              -storepass muslimauto_ci_release \
+              -keypass muslimauto_ci_release \
+              -dname "CN=Muslim Auto, OU=Personal, O=Ruchdir, L=Bangkok, ST=Bangkok, C=TH" \
+              -noprompt
+            cat <<EOF > keystore.properties
+          storeFile=$RUNNER_TEMP/muslimauto-release.jks
+          storePassword=muslimauto_ci_release
+          keyAlias=muslimauto
+          keyPassword=muslimauto_ci_release
+          EOF
+          fi
+
+      - name: Build release APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Publish the APK as a GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          APK="muslimauto-${TAG}-release.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          MB=$(awk "BEGIN {printf \"%.1f\", $(stat -c '%s' "$APK") / 1048576}")
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+
+          cat <<EOF > release-notes.md
+          ## Muslim Auto \`${TAG}\`
+
+          Prayer times, Qur'an, Du'a and YouTube for Android Auto. Android 10 or newer.
+
+          ### What's New in \`${TAG}\`
+          - First release: the Muslim features and YouTube, split out into their own app.
+
+          ### Download
+          | File | Size | SHA-256 |
+          | --- | --- | --- |
+          | \`${APK}\` | \`${MB} MB\` | \`${SHA}\` |
+
+          ### Install on Android Auto (no root)
+          1. Keep \`${APK}\` in **Downloads** and do **not** tap it in Chrome or My Files.
+          2. Install it with [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) (try **Classic mode** first).
+          3. **Settings → Apps → Muslim Auto → Battery → Unrestricted**.
+          4. Check **Android Auto → Customise Launcher**.
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "$APK" --title "Muslim Auto ${TAG}" --notes-file release-notes.md
+          fi
