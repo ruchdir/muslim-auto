@@ -2,9 +2,10 @@
 
 # Muslim Auto
 
-A personal-use **Android Auto** and phone app in Kotlin (Jetpack Compose Material 3 on the phone, Jetpack Car App Library on the car). It holds prayer times, the Qur'an, Du'a, nearby mosques and halal food, and YouTube.
+An **Android Auto** and phone app in Kotlin (Jetpack Compose Material 3 on the phone, Jetpack Car App Library on the car). It holds prayer times, the Qur'an, Du'a, nearby mosques and halal food, and YouTube.
 
-Releases are on the repository's [Releases page](https://github.com/ruchdir/muslim-auto/releases).
+- **Web page & install guide (Thai):** <https://ruchdir.github.io/muslim-auto/>
+- **Downloads:** [Releases page](https://github.com/ruchdir/muslim-auto/releases)
 
 ---
 
@@ -76,7 +77,7 @@ keyPassword=<your-key-password>
 4. Run the **Build & Publish Release APK** workflow with that tag.
 
 ### Install so Android Auto shows the app
-Android Auto hides sideloaded car apps unless Android records `com.android.vending` as the installer. Enabling **Unknown sources** alone is not enough. Install the APK with [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) rather than by tapping it; [AGENTS.md](AGENTS.md#4-build-install-and-test) has the steps.
+Android Auto hides sideloaded car apps unless Android records `com.android.vending` as the installer. Enabling **Unknown sources** alone is not enough. Install the APK with [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) rather than by tapping it; see the [Thai step-by-step guide](https://ruchdir.github.io/muslim-auto/#install) or [AGENTS.md](AGENTS.md#4-build-install-and-test).
 
 ### Android Auto Desktop Head Unit
 Start the head unit server in Android Auto's developer settings, then run:
@@ -86,7 +87,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-aa-dhu.ps1
 ```
 
 ### Web page
-`docs/index.html` introduces the app in Thai. It is not published: GitHub Pages needs the repository to be public on the free plan. When it is, choose **Settings → Pages → Deploy from a branch → `main` / `docs`**; the page will be at <https://ruchdir.github.io/muslim-auto/>.
+`docs/index.html` introduces the app in Thai with screenshots and the step-by-step install guide, published on GitHub Pages (`main` / `docs`) at <https://ruchdir.github.io/muslim-auto/>.
 
 ---
 

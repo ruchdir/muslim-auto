@@ -96,6 +96,7 @@ jobs:
           | \`${APK}\` | \`${MB} MB\` | \`${SHA}\` |
 
           ### Install on Android Auto (no root)
+          - Thai step-by-step guide: https://ruchdir.github.io/muslim-auto/#install
           1. Keep \`${APK}\` in **Downloads** and do **not** tap it in Chrome or My Files.
           2. Install it with [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) (try **Classic mode** first).
           3. **Settings → Apps → Muslim Auto → Battery → Unrestricted**.
