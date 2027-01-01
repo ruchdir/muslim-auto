@@ -1380,7 +1380,7 @@ class CarSurfaceManager(
                 setPadding(dp(20), dp(18), dp(20), dp(18))
                 background = GradientDrawable().apply {
                     setColor(CarPalette.CARD)
-                    cornerRadius = dp(18).toFloat()
+                    cornerRadius = dp(CarPage.CORNER).toFloat()
                     setStroke(dp(1), CarPalette.LINE)
                 }
                 layoutParams = ViewGroup.LayoutParams(
@@ -1582,7 +1582,7 @@ class CarSurfaceManager(
             val qiblaRadarCard = FrameLayout(context).apply {
                 background = GradientDrawable().apply {
                     setColor(CarPalette.CARD)
-                    cornerRadius = dp(20).toFloat()
+                    cornerRadius = dp(CarPage.CORNER).toFloat()
                     setStroke(dp(1), CarPalette.LINE)
                 }
                 layoutParams = LinearLayout.LayoutParams(
@@ -1617,7 +1617,7 @@ class CarSurfaceManager(
                 setPadding(dp(16), dp(14), dp(16), dp(14))
                 background = GradientDrawable().apply {
                     setColor(CarPalette.CARD)
-                    cornerRadius = dp(16).toFloat()
+                    cornerRadius = dp(CarPage.CORNER).toFloat()
                     setStroke(dp(1), CarPalette.OUTLINE)
                 }
                 layoutParams = LinearLayout.LayoutParams(
@@ -2496,7 +2496,7 @@ class CarSurfaceManager(
                     setPadding(dp(12), dp(8), dp(12), dp(8))
                     background = GradientDrawable().apply {
                         setColor(CarPalette.CARD)
-                        cornerRadius = dp(12).toFloat()
+                        cornerRadius = dp(CarPage.CORNER).toFloat()
                         setStroke(dp(1), CarPalette.KEY)
                     }
                 }
@@ -3435,7 +3435,7 @@ class CarSurfaceManager(
                 setPadding(dp(12), dp(8), dp(10), dp(8))
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(22).toFloat()
+                    cornerRadius = dp(CarPage.CORNER).toFloat()
                     setColor(Color.parseColor("#F00F2D2E"))
                     setStroke(dp(2), CarPalette.HIGHLIGHT)
                 }
@@ -3461,7 +3461,7 @@ class CarSurfaceManager(
                 setPadding(dp(9), dp(4), dp(9), dp(4))
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(12).toFloat()
+                    cornerRadius = dp(CarPage.CORNER).toFloat()
                     setColor(CarPalette.HIGHLIGHT)
                 }
             }
@@ -3509,7 +3509,7 @@ class CarSurfaceManager(
                 typeface = fontSemiBold
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(28).toFloat()
+                    cornerRadius = dp(CarPage.CORNER).toFloat()
                     setColor(Color.parseColor("#29E8E4D8"))
                     setStroke(dp(1), Color.parseColor("#44E8E4D8"))
                 }

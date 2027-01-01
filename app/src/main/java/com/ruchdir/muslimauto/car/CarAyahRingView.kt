@@ -37,7 +37,8 @@ internal class CarAyahRingView(context: Context, private val key: View) : FrameL
         val size = min(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
         // The key fills the middle, and is never smaller than a car target.
         val inside = maxOf((size * KEY_SHARE).toInt(), carDp(CarPage.TOUCH))
-        key.layoutParams = LayoutParams(inside, inside, Gravity.CENTER)
+        key.layoutParams.width = inside
+        key.layoutParams.height = inside
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -48,27 +49,28 @@ internal class CarAyahRingView(context: Context, private val key: View) : FrameL
         if (radius <= 0f) return
         bounds.set(width / 2f - radius, height / 2f - radius, width / 2f + radius, height / 2f + radius)
 
-        fun arc(from: Float, sweep: Float, color: Int, weight: Float) {
-            stroke.color = color
-            stroke.strokeWidth = thick * weight
-            canvas.drawArc(bounds, from - 90f, sweep, false, stroke)
-        }
-
         if (total in 1..MAX_SEGMENTS) {
             val step = 360f / total
             val gap = if (total == 1) 0f else min(3f, step * 0.2f)
             for (index in 1..total) {
                 val from = (index - 1) * step + gap / 2f
                 when {
-                    index < ayah -> arc(from, step - gap, CarPalette.TRACE, 0.55f)
-                    index == ayah -> arc(from, step - gap, CarPalette.HIGHLIGHT, 1f)
-                    else -> arc(from, step - gap, CarPalette.LINE, 0.4f)
+                    index < ayah -> arc(canvas, thick, from, step - gap, CarPalette.TRACE, 0.55f)
+                    index == ayah -> arc(canvas, thick, from, step - gap, CarPalette.HIGHLIGHT, 1f)
+                    else -> arc(canvas, thick, from, step - gap, CarPalette.LINE, 0.4f)
                 }
             }
         } else {
-            arc(0f, 360f, CarPalette.LINE, 0.4f)
-            if (total > 0 && ayah > 0) arc(0f, 360f * ayah.coerceAtMost(total) / total, CarPalette.HIGHLIGHT, 0.8f)
+            arc(canvas, thick, 0f, 360f, CarPalette.LINE, 0.4f)
+            if (total > 0 && ayah > 0) arc(canvas, thick, 0f, 360f * ayah.coerceAtMost(total) / total, CarPalette.HIGHLIGHT, 0.8f)
         }
+    }
+
+    /** One stretch of the ring, from twelve o'clock. */
+    private fun arc(canvas: Canvas, thick: Float, from: Float, sweep: Float, color: Int, weight: Float) {
+        stroke.color = color
+        stroke.strokeWidth = thick * weight
+        canvas.drawArc(bounds, from - 90f, sweep, false, stroke)
     }
 
     private companion object {

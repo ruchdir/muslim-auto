@@ -416,11 +416,8 @@ internal fun WeatherPanel(ambient: AmbientDashboardState, strings: AppStrings, i
     }
     val temperature = ambient.temperatureC?.let { "${it.roundToInt()}°C" } ?: "--°"
     val lines = listOf(
-        listOf(
-            "$temperature ${AmbientDashboardRepository.weatherConditionLabel(ambient.weatherCode, isThai)}",
-            feels?.let { strings.feelsLikeFmt(it) }.orEmpty(),
-            range
-        ),
+        listOf("$temperature ${AmbientDashboardRepository.weatherConditionLabel(ambient.weatherCode, isThai)}"),
+        listOf(feels?.let { strings.feelsLikeFmt(it) }.orEmpty(), range),
         listOf(
             "PM2.5 ${ambient.pm25?.let { String.format(Locale.US, "%.1f", it) } ?: "--"} " +
                 if (isThai) level.thLabel else level.enLabel,
@@ -433,13 +430,15 @@ internal fun WeatherPanel(ambient: AmbientDashboardState, strings: AppStrings, i
     )
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
-        lines.forEachIndexed { index, parts ->
-            Text(
-                text = parts.filter { it.isNotBlank() }.joinToString("   "),
-                style = if (index == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-                color = if (index == 0) MuslimAutoColors.TextPrimary else MuslimAutoColors.TextSecondary,
-                modifier = if (index == 0) Modifier.padding(top = 8.dp) else Modifier
-            )
-        }
+        lines.map { parts -> parts.filter { it.isNotBlank() }.joinToString("   ") }
+            .filter { it.isNotBlank() }
+            .forEachIndexed { index, line ->
+                Text(
+                    text = line,
+                    style = if (index == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                    color = if (index == 0) MuslimAutoColors.TextPrimary else MuslimAutoColors.TextSecondary,
+                    modifier = if (index == 0) Modifier.padding(top = 8.dp) else Modifier
+                )
+            }
     }
 }

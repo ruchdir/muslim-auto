@@ -123,7 +123,7 @@ class CarPrayerTimesView(
             }
             cell.view.background = roundedFill(
                 if (next) CarPalette.HIGHLIGHT else CarPalette.CARD,
-                if (compact == true) 18 else 28,
+                CarPage.CORNER,
                 if (next) null else CarPalette.LINE
             )
             val main = when {

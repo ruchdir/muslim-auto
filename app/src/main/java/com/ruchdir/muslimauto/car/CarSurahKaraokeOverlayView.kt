@@ -315,8 +315,7 @@ class CarSurahKaraokeOverlayView(
         } else {
             (nextAyahBtn.layoutParams as LinearLayout.LayoutParams).marginStart = carDp(96)
             btnRow.addView(nextAyahBtn)
-            // The ring gives up height before the keys under it do.
-            ring.layoutParams = LinearLayout.LayoutParams(ringSize, 0, 1f)
+            ring.layoutParams = LinearLayout.LayoutParams(ringSize, ringSize)
             sideCol.addView(ring)
             sideCol.addView(btnRow)
             btnRow.layoutParams = LinearLayout.LayoutParams(

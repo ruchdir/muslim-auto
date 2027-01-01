@@ -722,7 +722,7 @@ class CarLayoutVerifierTest {
     }
 
     @Test
-    fun verifyPrayerCapsuleWhileLoading_showsWholeLabel() {
+    fun verifyPrayerDialWhileLoading_showsWholeLabel() {
         for ((label, surfaceW, surfaceH, visible) in homeGeometries) {
             val manager = CarSurfaceManager(app)
             val pres = manager.createPresentationForLayoutTest(surfaceW, surfaceH, visible)
@@ -737,11 +737,14 @@ class CarLayoutVerifierTest {
             layoutTwice(root, surfaceW, surfaceH)
 
             var loading: TextView? = null
-            walkVisibleViews(pres.getHomeTopBarForTest()) {
+            walkVisibleViews(pres.getHomeViewForTest()) {
                 if (it is TextView && it.text.toString() == "กำลังโหลด…") loading = it
             }
-            val layout = requireNotNull(loading?.layout) { "loading_$label: capsule label missing" }
-            assertEquals("loading_$label: label is cut short", 0, layout.getEllipsisCount(0))
+            val view = requireNotNull(loading) { "loading_$label: dial label missing" }
+            assertTrue(
+                "loading_$label: label is cut short",
+                view.paint.measureText(view.text.toString()) <= view.width
+            )
             pres.dismiss()
         }
     }

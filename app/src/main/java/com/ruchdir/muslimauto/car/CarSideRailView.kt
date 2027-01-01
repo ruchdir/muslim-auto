@@ -271,11 +271,11 @@ class CarSideRailView(
                 glass -> CarPalette.SELECTED_CONTENT
                 else -> CarPalette.HIGHLIGHT
             }
-            // On the plain menu the one in use is told by its colour and its short brass rule.
+            // On the plain menu the one in use is brass on a lifted patch, so not told by colour alone.
             item.view.background = when {
                 !selected -> null
                 glass -> selectedPill(true)
-                else -> selectedRule()
+                else -> roundedFill(CarPalette.SELECTED, CarPage.CORNER)
             }
             item.view.isSelected = selected
             // Back is red wherever it is, so the way out of a page stands out.
@@ -302,11 +302,6 @@ class CarSideRailView(
         closeButton.label.text = if (isThai) CarRailItem.BACK.thLabel else CarRailItem.BACK.enLabel
         closeButton.view.contentDescription = closeButton.label.text
     }
-
-    /** A mark under the entry, so the one in use does not rest on colour alone. */
-    private fun selectedRule() = LayerDrawable(
-        arrayOf(ColorDrawable(CarPalette.HIGHLIGHT), ColorDrawable(CarPalette.RAIL))
-    ).apply { setLayerInset(1, 0, 0, 0, carDp(2)) }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)

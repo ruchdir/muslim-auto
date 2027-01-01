@@ -185,7 +185,7 @@ class CarSpeedometerBadgeView(context: Context) : LinearLayout(context) {
     private fun makeBadgeBg(strokeHex: String): GradientDrawable {
         return GradientDrawable().apply {
             setColor(Color.parseColor("#E80F2D2E"))
-            cornerRadius = carDp(if (isCompactInline) 14 else 18).toFloat()
+            cornerRadius = carDp(CarPage.CORNER).toFloat()
             setStroke(carDp(if (isCompactInline) 1 else 2), Color.parseColor(strokeHex))
         }
     }
@@ -259,7 +259,7 @@ class CarDrivingAudioCurtainView(
             setPadding(carDp(16), carDp(7), carDp(16), carDp(7))
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#33C2A56D"))
-                cornerRadius = carDp(20).toFloat()
+                cornerRadius = carDp(CarPage.CORNER).toFloat()
                 setStroke(carDp(1), CarPalette.OUTLINE)
             }
             layoutParams = LinearLayout.LayoutParams(
@@ -380,7 +380,7 @@ class CarDrivingAudioCurtainView(
 
         homeBtn = makeCurtainButton(
             label = "หน้าหลักรถ",
-            bgHex = "#141417",
+            bgHex = "#143637",
             fgHex = "#CFD6CD",
             strokeHex = "#3F6561"
         ) { onGoCarHome() }.apply {
@@ -467,7 +467,7 @@ class CarDrivingAudioCurtainView(
             setPadding(carDp(16), 0, carDp(16), 0)
             background = GradientDrawable().apply {
                 setColor(Color.parseColor(bgHex))
-                cornerRadius = h / 2f
+                cornerRadius = carDp(CarPage.CORNER).toFloat()
                 setStroke(carDp(1), Color.parseColor(strokeHex))
             }
             layoutParams = LinearLayout.LayoutParams(

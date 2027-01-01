@@ -63,7 +63,7 @@ class CarVoiceOverlayView(
             setPadding(carDp(26), carDp(22), carDp(26), carDp(20))
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#F50F2D2E"))
-                cornerRadius = carDp(24).toFloat()
+                cornerRadius = carDp(CarPage.CORNER).toFloat()
                 setStroke(carDp(2), CarPalette.HIGHLIGHT)
             }
             layoutParams = LayoutParams(carDp(500), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
@@ -185,7 +185,7 @@ class CarVoiceOverlayView(
 
         card.background = GradientDrawable().apply {
             setColor(Color.parseColor("#F50F2D2E"))
-            cornerRadius = carDp(24).toFloat()
+            cornerRadius = carDp(CarPage.CORNER).toFloat()
             setStroke(carDp(2), accentColor)
         }
         val speaking = state.phase == VoicePhase.LISTENING && state.speaking
@@ -241,7 +241,7 @@ class CarVoiceOverlayView(
             setPadding(carDp(22), 0, carDp(22), 0)
             background = GradientDrawable().apply {
                 setColor(Color.parseColor(bgHex))
-                cornerRadius = h / 2f
+                cornerRadius = carDp(CarPage.CORNER).toFloat()
             }
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,

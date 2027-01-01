@@ -259,7 +259,7 @@ class CarNearbyPlacesOverlayView(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(carDp(12), carDp(10), carDp(12), carDp(10))
-            background = roundedFill(CarPalette.KEY, 14, CarPalette.LINE)
+            background = roundedFill(CarPalette.KEY, CarPage.CORNER, CarPalette.LINE)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -276,7 +276,7 @@ class CarNearbyPlacesOverlayView(
             setTextColor(CarPalette.HIGHLIGHT)
             isSingleLine = true
             setPadding(carDp(10), carDp(5), carDp(10), carDp(5))
-            background = roundedFill(CarPalette.KEY, 10, CarPalette.OUTLINE)
+            background = roundedFill(CarPalette.KEY, CarPage.CORNER, CarPalette.OUTLINE)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
