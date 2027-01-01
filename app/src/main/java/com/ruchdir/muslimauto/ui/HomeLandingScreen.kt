@@ -1119,14 +1119,12 @@ internal fun QuranSurahsPage(
     Surface(modifier = Modifier.fillMaxSize(), color = MuslimAutoColors.Canvas) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 4.dp),
+                .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             var menuOpen by remember { mutableStateOf(false) }
             PhoneTopBar(
                 title = if (isThai) "อัลกุรอาน" else "Qur'an",
-                subtitle = if (isThai) surahState.activeReciter.nameTh else surahState.activeReciter.nameEn,
                 actions = {
                 IconButton(onClick = onOpenSearch) {
                     Icon(
@@ -1195,6 +1193,11 @@ internal fun QuranSurahsPage(
                 }
                 topBarEnd()
                 }
+            )
+            Text(
+                text = if (isThai) surahState.activeReciter.nameTh else surahState.activeReciter.nameEn,
+                style = MaterialTheme.typography.bodySmall,
+                color = MuslimAutoColors.TextSecondary
             )
 
             if (surahState.isDownloadingAll) {

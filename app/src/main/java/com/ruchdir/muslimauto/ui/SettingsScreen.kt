@@ -60,8 +60,8 @@ internal enum class SettingsPage(
     val icon: ImageVector,
     val group: Int
 ) {
-    LOOK("ภาษาและธีม", "Language & theme", "ไทยหรืออังกฤษ มืดหรือสว่าง", "Thai or English, dark or light", Icons.Rounded.Language, 0),
-    CAR("เมนูและหน้าจอรถ", "Car menus & screen", "ชื่อเมนู กระจกใส หรี่แสงกลางคืน", "Menu names, glass, night dimmer", Icons.Rounded.DirectionsCar, 0),
+    LOOK("ภาษาและธีม", "Language & theme", "ภาษา มืดหรือสว่าง ชื่อเมนู", "Language, dark or light, menu names", Icons.Rounded.Language, 0),
+    CAR("เมนูและหน้าจอรถ", "Car menus & screen", "กระจกใส หรี่แสงกลางคืน", "Glass menus, night dimmer", Icons.Rounded.DirectionsCar, 0),
     DRIVING("การขับขี่", "Driving", "ความเร็ว ล็อกภาพขณะรถวิ่ง", "Speed, picture lock while moving", Icons.Rounded.Speed, 1),
     VOICE("คำสั่งเสียง", "Voice", "คำปลุกและการฟังคำสั่ง", "Wake word and listening", Icons.Rounded.Mic, 1),
     WEB("YouTube", "YouTube", "บล็อกโฆษณา วิดีโอจอเล็ก", "Ad block, floating video", Icons.Rounded.Public, 1),
@@ -235,18 +235,25 @@ private fun SettingsToggle(title: String, about: String, checked: Boolean, onCha
     }
 }
 
+/** One choice for the bottom bar of the phone and the side menu of the car. */
+@Composable
+internal fun MenuNameSetting(isThai: Boolean) {
+    val appearance by CarAppearance.state.collectAsStateWithLifecycle()
+    SettingsGroup {
+        SettingsToggle(
+            title = if (isThai) "แสดงชื่อใต้ไอคอนเมนู" else "Names under menu icons",
+            about = if (isThai) "ใช้ทั้งบนมือถือและจอรถ ปิดไว้จะเห็นเฉพาะไอคอน" else "On the phone and the car. Off shows icons only",
+            checked = appearance.showMenuLabels,
+            onChange = CarAppearance::setShowMenuLabels
+        )
+    }
+}
+
 /** Switches for the look of the car menus. */
 @Composable
 internal fun CarMenuSettings(isThai: Boolean) {
     val appearance by CarAppearance.state.collectAsStateWithLifecycle()
     SettingsGroup {
-        SettingsToggle(
-            title = if (isThai) "แสดงชื่อใต้ไอคอนเมนูข้าง" else "Names under side menu icons",
-            about = if (isThai) "ปิดไว้จะเห็นเฉพาะไอคอน และเมนูแคบลง" else "Off shows icons only, in a narrower menu",
-            checked = appearance.showMenuLabels,
-            onChange = CarAppearance::setShowMenuLabels
-        )
-        SettingsDivider()
         SettingsToggle(
             title = if (isThai) "เมนูกระจกใส (Liquid Glass)" else "Liquid glass menus",
             about = if (isThai) "เมนูบนจอรถโปร่งแสง มีขอบสะท้อนแบบ iOS" else "See-through car menus with a light-catching rim",

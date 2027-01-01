@@ -128,6 +128,11 @@ object TafsirRepository {
 
     private var bundledCache: Bundled? = null
 
+    /** Reads the shipped text before it is asked for; safe off the main thread. */
+    fun preload(context: Context) {
+        bundled(context.applicationContext)
+    }
+
     /** The text shipped with the app, read once. */
     @Synchronized
     private fun bundled(context: Context): Bundled = bundledCache ?: run {

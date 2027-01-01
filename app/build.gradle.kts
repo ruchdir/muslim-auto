@@ -38,7 +38,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 removes unused code and optimises the rest: without it the phone's screens stutter.
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfigs.findByName("release")?.let {
                 signingConfig = it
             }

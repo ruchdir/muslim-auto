@@ -31,7 +31,6 @@ import com.ruchdir.muslimauto.ui.theme.MuslimAutoColors
 @Composable
 internal fun PhoneTopBar(
     title: String,
-    subtitle: String? = null,
     leading: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {}
 ) {
@@ -49,15 +48,6 @@ internal fun PhoneTopBar(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MuslimAutoColors.TextSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
         actions()
     }

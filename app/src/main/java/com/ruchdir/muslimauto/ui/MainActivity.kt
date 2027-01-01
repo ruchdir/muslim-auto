@@ -1,5 +1,22 @@
 package com.ruchdir.muslimauto.ui
 
+import androidx.lifecycle.lifecycleScope
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.ModalNavigationDrawer
@@ -13,6 +30,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.luminance
+import com.ruchdir.muslimauto.home.TafsirRepository
+import com.ruchdir.muslimauto.state.CarAppearance
 import com.ruchdir.muslimauto.ui.theme.SystemBarIcons
 import androidx.compose.foundation.selection.selectable
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoDark
@@ -32,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.key
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
@@ -195,6 +215,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         if (savedInstanceState == null) handleShareIntent(intent)
+        // Read ahead, so that the first visit to the Qur'an tab does not wait for it.
+        lifecycleScope.launch(Dispatchers.IO) { TafsirRepository.preload(applicationContext) }
         setContent {
             val appUiState by DashBridgeController.uiState.collectAsStateWithLifecycle()
             DashBridgeTheme(themeMode = appUiState.themeMode) {
@@ -574,6 +596,7 @@ private fun MuslimAutoCompanionScreen() {
 
     val isThai = uiState.language == AppLanguage.TH
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val tabState = rememberSaveableStateHolder()
     val micButton: @Composable () -> Unit = {
         VoiceMicButton(
             isListening = voiceState.phase == VoicePhase.LISTENING,
@@ -638,7 +661,12 @@ private fun MuslimAutoCompanionScreen() {
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    when (uiState.phoneTab) {
+                    AnimatedContent(
+                        targetState = uiState.phoneTab,
+                        transitionSpec = { phoneTabTransition(initialState, targetState) },
+                        label = "phone tab"
+                    ) { tab -> tabState.SaveableStateProvider(tab) {
+                    when (tab) {
                         PhoneTab.HOME -> Column(modifier = Modifier.fillMaxSize()) {
                             PhoneTopBar(
                                 title = strings.appTitle,
@@ -715,6 +743,7 @@ private fun MuslimAutoCompanionScreen() {
                             )
                         }
                     }
+                    } }
                 }
 
                 // Under the page, so that it never pushes a top bar down.
@@ -883,6 +912,14 @@ private fun MuslimAutoCompanionScreen() {
             }
         }
     }
+}
+
+/** The new tab slides in a little way from the side its button is on, as the old one fades. */
+private fun phoneTabTransition(from: PhoneTab, to: PhoneTab): ContentTransform {
+    val side = if (to.ordinal > from.ordinal) 1 else -1
+    val slide = tween<IntOffset>(300, easing = FastOutSlowInEasing)
+    return (fadeIn(tween(220, delayMillis = 60)) + slideInHorizontally(slide) { side * it / 8 }) togetherWith
+        (fadeOut(tween(90)) + slideOutHorizontally(slide) { -side * it / 16 })
 }
 
 private fun openOverlayPermission(context: Context) {
@@ -1117,6 +1154,7 @@ private fun MinimalBottomAppBar(
     val context = LocalContext.current
     var carSeesApp by remember { mutableStateOf(CarListing.source(context).shownOnCar) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { carSeesApp = CarListing.source(context).shownOnCar }
+    val showLabels = CarAppearance.state.collectAsStateWithLifecycle().value.showMenuLabels
     Surface(
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp
@@ -1127,7 +1165,7 @@ private fun MinimalBottomAppBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .heightIn(min = 64.dp)
+                    .heightIn(min = if (showLabels) 64.dp else 56.dp)
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
@@ -1136,6 +1174,8 @@ private fun MinimalBottomAppBar(
                     iconRes = R.drawable.ic_nav_home,
                     label = strings.tabHome,
                     selected = activeTab == PhoneTab.HOME,
+                    motion = NavMotion.POP,
+                    showLabel = showLabels,
                     showStatusDot = false,
                     modifier = Modifier.weight(1f),
                     onClick = { onSelectTab(PhoneTab.HOME) }
@@ -1144,6 +1184,8 @@ private fun MinimalBottomAppBar(
                     iconRes = R.drawable.ic_nav_quran,
                     label = if (isThai) "อัลกุรอาน" else "Qur'an",
                     selected = activeTab == PhoneTab.QURAN,
+                    motion = NavMotion.TURN,
+                    showLabel = showLabels,
                     showStatusDot = false,
                     modifier = Modifier.weight(1f),
                     onClick = { onSelectTab(PhoneTab.QURAN) }
@@ -1152,6 +1194,8 @@ private fun MinimalBottomAppBar(
                     iconRes = R.drawable.ic_nav_dua,
                     label = if (isThai) "ดุอาอ์" else "Du'a",
                     selected = activeTab == PhoneTab.DUA,
+                    motion = NavMotion.RISE,
+                    showLabel = showLabels,
                     showStatusDot = false,
                     modifier = Modifier.weight(1f),
                     onClick = { onSelectTab(PhoneTab.DUA) }
@@ -1160,6 +1204,8 @@ private fun MinimalBottomAppBar(
                     iconRes = R.drawable.ic_nav_car,
                     label = if (isThai) "จอรถ" else "Car screen",
                     selected = activeTab == PhoneTab.CAR,
+                    motion = NavMotion.DRIVE,
+                    showLabel = showLabels,
                     showStatusDot = !carSeesApp,
                     statusDescription = if (carSeesApp) null else {
                         if (isThai) "จอรถยังมองไม่เห็นแอพ" else "The car can't see the app yet"
@@ -1172,43 +1218,91 @@ private fun MinimalBottomAppBar(
     }
 }
 
+/** How a tab's icon arrives when it is chosen. */
+private enum class NavMotion { POP, TURN, RISE, DRIVE }
+
 @Composable
 private fun MinimalNavItem(
     iconRes: Int,
     label: String,
     selected: Boolean,
+    motion: NavMotion,
+    showLabel: Boolean,
     showStatusDot: Boolean,
     modifier: Modifier = Modifier,
     statusDescription: String? = null,
     onClick: () -> Unit
 ) {
-    val tintColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+    val tintColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = tween(200),
+        label = "tab colour"
+    )
+    val rule by animateDpAsState(
+        targetValue = if (selected) 32.dp else 0.dp,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "tab rule"
+    )
+    // 0 as the tab is chosen, 1 at rest. It only plays on a change, not when the bar is first shown.
+    val arrival = remember { Animatable(1f) }
+    var wasSelected by remember { mutableStateOf(selected) }
+    LaunchedEffect(selected) {
+        val chosen = selected && !wasSelected
+        wasSelected = selected
+        if (chosen) {
+            arrival.snapTo(0f)
+            arrival.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow))
+        } else {
+            arrival.snapTo(1f)
+        }
     }
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .semantics { if (statusDescription != null) stateDescription = statusDescription }
+            .semantics {
+                // The name is still read out when it is not shown.
+                if (!showLabel) contentDescription = label
+                if (statusDescription != null) stateDescription = statusDescription
+            }
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(if (showLabel) 2.dp else 8.dp)
     ) {
         // A rule over the tab in use, so it does not rest on colour alone.
         Box(
             modifier = Modifier
-                .width(32.dp)
+                .width(rule.coerceAtLeast(0.dp))
                 .height(2.dp)
-                .background(if (selected) tintColor else Color.Transparent)
+                .background(tintColor)
         )
-        Box(contentAlignment = Alignment.TopEnd) {
+        Box(
+            contentAlignment = Alignment.TopEnd,
+            modifier = Modifier.graphicsLayer {
+                val left = 1f - arrival.value
+                when (motion) {
+                    NavMotion.POP -> {
+                        scaleX = 1f - 0.35f * left
+                        scaleY = 1f - 0.35f * left
+                    }
+                    // A page turning.
+                    NavMotion.TURN -> rotationY = -80f * left
+                    // Hands being raised.
+                    NavMotion.RISE -> translationY = 10.dp.toPx() * left
+                    // Driving in.
+                    NavMotion.DRIVE -> translationX = -18.dp.toPx() * left
+                }
+            }
+        ) {
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
                 tint = tintColor,
-                modifier = Modifier.size(21.dp)
+                modifier = Modifier.size(if (showLabel) 22.dp else 26.dp)
             )
             if (showStatusDot) {
                 Box(
@@ -1219,14 +1313,16 @@ private fun MinimalNavItem(
                 )
             }
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = tintColor,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (showLabel) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = tintColor,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -1767,6 +1863,7 @@ private fun SettingsPageContent(
         }
 
         if (page == SettingsPage.LOOK) {
+        MenuNameSetting(isThai = isThai)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = strings.languageLabel,
