@@ -20,6 +20,8 @@
 <style>
   :root { --petrol: #0B2526; --deep: #071A1B; --ivory: #E8E4D8; --muted: #AFC3BD; --brass: #C2A56D; --line: #2F5250; }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { margin: 0; background: var(--petrol); color: var(--ivory); font: 400 1.0625rem/1.75 "IBM Plex Sans Thai", system-ui, sans-serif; }
   h1, h2, h3 { font-family: "Taviraj", serif; font-weight: 300; line-height: 1.35; margin: 0; }
   h1 { font-size: clamp(2.6rem, 8vw, 4.5rem); font-weight: 200; }
@@ -29,12 +31,27 @@
   a { color: var(--brass); text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
   img { display: block; max-width: 100%; height: auto; }
-  .wrap { width: min(100% - 40px, 960px); margin: 0 auto; }
+  .wrap { width: min(100% - 40px, 1140px); margin: 0 auto; }
   header { padding: 64px 0 40px; }
   header img { width: 96px; height: 96px; margin-bottom: 20px; }
   header p { font-size: 1.2rem; color: var(--muted); max-width: 34em; }
   .get { display: inline-block; margin-top: 28px; padding: 12px 26px; border-radius: 8px; background: var(--brass); color: var(--deep); font-weight: 500; text-decoration: none; }
   .get + span { display: block; margin-top: 10px; font-size: 1rem; color: var(--muted); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 56px; align-items: start; }
+  main { min-width: 0; }
+  .sidebar { position: sticky; top: 32px; }
+  .toc { border-left: 1px solid var(--line); padding: 4px 0 4px 18px; }
+  .toc-title { font-family: "Taviraj", serif; font-size: 1.05rem; color: var(--brass); margin-bottom: 12px; letter-spacing: 0.02em; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a { display: block; padding: 6px 0 6px 12px; margin-left: -19px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: 0.95rem; line-height: 1.45; transition: color 0.15s ease, border-color 0.15s ease; }
+  .toc a:hover { color: var(--ivory); }
+  .toc a.active { color: var(--ivory); border-left-color: var(--brass); font-weight: 500; }
+  .toc .sub a { padding-left: 24px; font-size: 0.875rem; }
+  .toc-actions { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .toc-actions a { margin-left: 0; padding: 4px 0; border-left: 0; font-size: 0.9rem; color: var(--brass); }
+  .toc-actions a:hover { color: var(--ivory); }
+  section[id], h3[id] { scroll-margin-top: 28px; }
   .screen { border: 1px solid var(--line); border-radius: 8px; }
   section { padding: 64px 0 0; }
   dl { margin: 0 0 40px; }
@@ -60,6 +77,17 @@
   .notes { color: var(--muted); }
   .notes p { margin-bottom: 12px; max-width: 44em; }
   footer { margin-top: 72px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .sidebar { order: -1; position: sticky; top: 0; z-index: 10; background: rgba(11, 37, 38, 0.94); backdrop-filter: blur(8px); margin: 0 -20px 24px; padding: 10px 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .toc { border-left: 0; padding: 0; display: flex; align-items: center; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+    .toc::-webkit-scrollbar { display: none; }
+    .toc-title, .toc-actions, .toc .sub { display: none; }
+    .toc ul { display: flex; gap: 8px; white-space: nowrap; }
+    .toc a { margin-left: 0; padding: 6px 12px; border-left: 0; border: 1px solid var(--line); border-radius: 999px; font-size: 0.9rem; }
+    .toc a.active { border-color: var(--brass); background: #17383A; }
+    section[id], h3[id] { scroll-margin-top: 68px; }
+  }
   @media (max-width: 720px) {
     header { padding-top: 40px; }
     dl div { grid-template-columns: 1fr; }
@@ -69,7 +97,7 @@
   }
 </style>
 </head>
-<body>
+<body id="top">
 <header class="wrap">
   <img src="assets/icon.svg" alt="" width="96" height="96">
   <h1>Muslim Auto</h1>
@@ -78,11 +106,12 @@
   <span>ฟรี สำหรับมือถือ Android 10 ขึ้นไป · <a href="https://github.com/ruchdir/muslim-auto">GitHub</a></span>
 </header>
 
-<main class="wrap">
+<div class="wrap layout">
+<main>
   <img class="screen" src="assets/car-home.png" width="1920" height="1080"
        alt="หน้าแรกบนจอรถ มีหน้าปัด 24 ชั่วโมงบอกเวลาละหมาดถัดไป อายะฮ์ประจำวัน และเมนูดุอาอ์ ตัฟซีร มัสยิดใกล้ฉัน YouTube">
 
-  <section>
+  <section id="car">
     <h2>บนจอรถ</h2>
     <dl>
       <div><dt>เวลาละหมาด</dt><dd>หน้าปัด 24 ชั่วโมง บอกเวลาถัดไปและนับถอยหลัง มีอะซานและแจ้งเตือนให้เปิดเอง พร้อมทิศกิบลัตเทียบกับหน้ารถ</dd></div>
@@ -97,7 +126,7 @@
     <p class="notes">คำที่กำลังอ่านจะเป็นสีทอง พร้อมคำแปลไทยหรืออังกฤษ และสั่งอ่านซ้ำทีละอายะฮ์ได้</p>
   </section>
 
-  <section class="phone">
+  <section id="phone" class="phone">
     <img class="screen" src="assets/phone-home.png" width="780" height="1480"
          alt="หน้าแรกบนมือถือ มีหน้าปัดเวลาละหมาด เวลาทั้งห้า ทิศกิบลัต และสภาพอากาศ">
     <div>
@@ -112,7 +141,7 @@
     <p><strong>ต้องมี:</strong> มือถือ Android 10 ขึ้นไป (iPhone ใช้ไม่ได้) รถหรือจอรถที่ใช้ Android Auto ได้ และอินเทอร์เน็ต</p>
     <p class="warn"><strong>ข้อสำคัญที่สุด:</strong> ดาวน์โหลด Muslim Auto มาแล้ว <strong>อย่ากดเปิดไฟล์</strong> ต้องติดตั้งด้วยแอพชื่อ KingInstaller เท่านั้น ไม่อย่างนั้นจอรถจะไม่เห็นแอพ</p>
 
-    <h3>ขั้นที่ 1 ดาวน์โหลดสองไฟล์</h3>
+    <h3 id="download">ขั้นที่ 1 ดาวน์โหลดสองไฟล์</h3>
     <p>KingInstaller เป็นแอพฟรีของนักพัฒนาคนอื่น ช่วยติดตั้งแอพให้จอรถมองเห็น ให้ดาวน์โหลดจากปุ่มด้านล่างเท่านั้น</p>
     <ol>
       <li>กดปุ่มนี้ <a class="file" href="https://github.com/fcaronte/KingInstaller/releases/latest">หน้าดาวน์โหลด KingInstaller</a></li>
@@ -159,7 +188,7 @@
       <li>บนจอรถ เปิดหน้ารวมแอพ แล้วกด <b>Muslim Auto</b> เป็นอันเสร็จ</li>
     </ol>
 
-    <h3>ถ้าติดปัญหา</h3>
+    <h3 id="faq">ถ้าติดปัญหา</h3>
     <details>
       <summary>มือถือ Samsung ขึ้นว่าถูกบล็อก ติดตั้งไม่ได้</summary>
       <p>ไปที่ <b>การตั้งค่า</b> → <b>ความปลอดภัยและความเป็นส่วนตัว</b> → <b>ตัวบล็อกอัตโนมัติ</b> (Auto Blocker) ปิดชั่วคราว ติดตั้งให้เสร็จ <strong>แล้วกลับมาเปิดเหมือนเดิม</strong></p>
@@ -182,7 +211,7 @@
     </details>
   </section>
 
-  <section class="notes">
+  <section id="notes" class="notes">
     <h2>ควรรู้ก่อนใช้</h2>
     <p>เวลาละหมาดดึงจาก <a href="https://aladhan.com">Aladhan</a> ตามวิธีคำนวณของสภาศาสนาอิสลามสิงคโปร์ (MUIS) โปรดเทียบกับประกาศของมัสยิดในพื้นที่</p>
     <p>คำแปลตัฟซีรภาษาไทยแปลด้วย AI และยังไม่ได้ตรวจทาน</p>
@@ -190,8 +219,80 @@
   </section>
 </main>
 
+<aside class="sidebar">
+  <nav class="toc" aria-label="สารบัญหน้า">
+    <div class="toc-title">ในหน้านี้</div>
+    <ul>
+      <li><a href="#car">บนจอรถ</a></li>
+      <li><a href="#phone">บนมือถือ</a></li>
+      <li><a href="#install">วิธีติดตั้ง</a></li>
+      <li class="sub"><a href="#download">ดาวน์โหลดไฟล์</a></li>
+      <li class="sub"><a href="#faq">ถ้าติดปัญหา</a></li>
+      <li><a href="#notes">ควรรู้ก่อนใช้</a></li>
+    </ul>
+    <div class="toc-actions">
+      <a href="https://github.com/ruchdir/muslim-auto/releases/latest">ดาวน์โหลด APK</a>
+      <a href="https://github.com/ruchdir/muslim-auto">ซอร์สโค้ด GitHub</a>
+      <a href="#top">กลับขึ้นด้านบน ↑</a>
+    </div>
+  </nav>
+</aside>
+</div>
+
 <footer>
   <div class="wrap"><a href="https://github.com/ruchdir/muslim-auto">ซอร์สโค้ดบน GitHub</a> ใช้สัญญาอนุญาต <a href="https://github.com/ruchdir/muslim-auto/blob/main/LICENSE">MIT</a> (ฟอนต์ ข้อมูล และไฟล์เสียง<a href="https://github.com/ruchdir/muslim-auto/blob/main/THIRD_PARTY_NOTICES.md">มีเงื่อนไขของตัวเอง</a>)</div>
 </footer>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc ul a[href^="#"]')];
+  const pairs = links
+    .map(a => ({ a, el: document.querySelector(a.getAttribute('href')) }))
+    .filter(p => p.el);
+  if (!pairs.length) return;
+
+  const setActive = (id) => {
+    let targetId = id;
+    const matched = pairs.find(p => p.el.id === id);
+    if (matched && matched.a.offsetParent === null) {
+      targetId = 'install';
+    }
+    for (const { a, el } of pairs) {
+      const on = el.id === targetId;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) {
+      setActive(pairs[pairs.length - 1].el.id);
+      return;
+    }
+    const line = window.innerHeight * 0.28;
+    let current = pairs[0].el.id;
+    for (const { a, el } of pairs) {
+      if (a.offsetParent === null) continue;
+      if (el.getBoundingClientRect().top <= line) current = el.id;
+    }
+    setActive(current);
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+})();
+</script>
 </body>
 </html>
