@@ -1,3 +1,5 @@
+<img src="docs/assets/icon.svg" alt="Muslim Auto app icon: a steering wheel on a crescent, with a star" width="96">
+
 # Muslim Auto (`com.ruchdir.muslimauto`)
 
 A personal-use **Android Auto** and phone app in Kotlin (Jetpack Compose Material 3 on the phone, Jetpack Car App Library on the car). It holds prayer times, the Qur'an, Du'a, nearby mosques and halal food, and YouTube.
@@ -9,7 +11,7 @@ Releases are on the repository's [Releases page](https://github.com/ruchdir/musl
 ## Features
 
 ### Prayer
-- Next prayer with countdown on the car and the phone; all of today's times as a chart.
+- Next prayer with countdown on a 24-hour dial, on the car and the phone.
 - Optional offline Adhan and on-screen alert, and a Qibla compass relative to the front of the car.
 - GPS or network location, weather and PM2.5 / US AQI, and an optional night dimmer.
 
@@ -82,6 +84,9 @@ Start the head unit server in Android Auto's developer settings, then run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\start-aa-dhu.ps1
 ```
+
+### Web page
+`docs/index.html` introduces the app in Thai. It is not published: GitHub Pages needs the repository to be public on the free plan. When it is, choose **Settings → Pages → Deploy from a branch → `main` / `docs`**; the page will be at <https://ruchdir.github.io/muslim-auto/>.
 
 ---
 
