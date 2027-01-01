@@ -1,6 +1,6 @@
 <img src="docs/assets/icon.svg" alt="Muslim Auto app icon: a steering wheel on a crescent, with a star" width="96">
 
-# Muslim Auto (`com.ruchdir.muslimauto`)
+# Muslim Auto
 
 A personal-use **Android Auto** and phone app in Kotlin (Jetpack Compose Material 3 on the phone, Jetpack Car App Library on the car). It holds prayer times, the Qur'an, Du'a, nearby mosques and halal food, and YouTube.
 
