@@ -85,10 +85,11 @@ Android Auto hides template and navigation apps unless Android records Google Pl
 
 ## 5. Conventions for Agents
 
-1. Read `DashBridgeController.kt` and `CarSurfaceManager.kt` before changing state or surface lifecycle.
-2. No `TODO` stubs or partial implementations.
-3. After editing car UI, run `testDebugUnitTest` (`CarLayoutVerifierTest` covers `860×680`, `704×560`, `1280×720` and `1920×720`) and look at the PNGs in `app/build/reports/car-layout-preview/`.
-4. After code changes run `assembleDebug`, `testDebugUnitTest` and `lintDebug` and report the results.
-5. Compose screenshot tests: one `@Test` per class that calls `setContent`.
-6. Accessibility (WCAG 2.1 AA): car controls at least 56dp, text at least 16sp with 4.5:1 contrast (`CarAccessibilityRules`). Phone colours come from `MuslimAutoColors` (`PaletteContrastTest`); wrap content that stays dark in `MuslimAutoDark` or `DarkActivityOverlay`; give every control a name, role and state; let text boxes grow so 200% text is not cut.
-7. Releases: follow "Publishing a release" in [README.md](README.md). Push to `main` only when the owner asks.
+1. Before any work, run `git fetch --prune --tags origin` and build on the newest `origin/main`, with any newer commits on the working branch. The history on GitHub may have been rewritten: never merge or push old commits back. Re-apply only your own unpushed changes on top, and tell the owner what changed.
+2. Read `DashBridgeController.kt` and `CarSurfaceManager.kt` before changing state or surface lifecycle.
+3. No `TODO` stubs or partial implementations.
+4. After editing car UI, run `testDebugUnitTest` (`CarLayoutVerifierTest` covers `860×680`, `704×560`, `1280×720` and `1920×720`) and look at the PNGs in `app/build/reports/car-layout-preview/`.
+5. After code changes run `assembleDebug`, `testDebugUnitTest` and `lintDebug` and report the results.
+6. Compose screenshot tests: one `@Test` per class that calls `setContent`.
+7. Accessibility (WCAG 2.1 AA): car controls at least 56dp, text at least 16sp with 4.5:1 contrast (`CarAccessibilityRules`). Phone colours come from `MuslimAutoColors` (`PaletteContrastTest`); wrap content that stays dark in `MuslimAutoDark` or `DarkActivityOverlay`; give every control a name, role and state; let text boxes grow so 200% text is not cut.
+8. Releases: follow "Publishing a release" in [README.md](README.md). Push to `main` only when the owner asks.
