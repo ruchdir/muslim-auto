@@ -25,6 +25,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -83,6 +84,8 @@ data class AmbientDashboardState(
     val pm25: Double? = null,
     val pm10: Double? = null,
     val usAqi: Int? = null,
+    /** Null when [pm25] is a computer model's estimate rather than a station's measurement. */
+    val airStation: AirStation? = null,
     val prayerTimes: List<PrayerTimeEntry> = emptyList(),
     val hijriDateLabel: String = "",
     val hijriDateLabelTh: String = "",
@@ -192,9 +195,11 @@ object AmbientDashboardRepository {
                 humidityPercent = weather?.humidity ?: currentBeforeFetch.humidityPercent,
                 windKmh = weather?.windKmh ?: currentBeforeFetch.windKmh,
                 weatherCode = weather?.weatherCode ?: currentBeforeFetch.weatherCode,
-                pm25 = air?.pm25 ?: currentBeforeFetch.pm25,
-                pm10 = air?.pm10 ?: currentBeforeFetch.pm10,
-                usAqi = air?.usAqi ?: currentBeforeFetch.usAqi,
+                // The figure and where it came from are replaced together, or not at all.
+                pm25 = if (air?.pm25 != null) air.pm25 else currentBeforeFetch.pm25,
+                pm10 = if (air?.pm25 != null) air.pm10 else currentBeforeFetch.pm10,
+                usAqi = if (air?.pm25 != null) air.usAqi else currentBeforeFetch.usAqi,
+                airStation = if (air?.pm25 != null) air.station else currentBeforeFetch.airStation,
                 prayerTimes = prayer?.entries?.takeIf { it.isNotEmpty() } ?: currentBeforeFetch.prayerTimes,
                 hijriDateLabel = prayer?.hijriLabel?.takeIf { it.isNotBlank() } ?: currentBeforeFetch.hijriDateLabel,
                 hijriDateLabelTh = prayer?.let { it.hijriLabelTh.takeIf { _ -> it.hijriLabel.isNotBlank() } }
@@ -450,10 +455,34 @@ object AmbientDashboardRepository {
     private data class AirSnapshot(
         val pm25: Double?,
         val pm10: Double?,
-        val usAqi: Int?
+        val usAqi: Int?,
+        val station: AirStation? = null
     )
 
-    private fun fetchAirQuality(lat: Double, lon: Double): AirSnapshot? {
+    /** A station's measurement where there is one near; the model elsewhere. */
+    private fun fetchAirQuality(lat: Double, lon: Double): AirSnapshot? =
+        fetchStationAir(lat, lon) ?: fetchModelAir(lat, lon)
+
+    private fun fetchStationAir(lat: Double, lon: Double): AirSnapshot? {
+        if (!Air4Thai.covers(lat, lon)) return null
+        val now = LocalDateTime.now(Air4Thai.ZONE)
+        val station = getJson(Air4Thai.FEED_URL)?.let { Air4Thai.nearest(it, lat, lon, now) } ?: return null
+        val hour = getJson(Air4Thai.historyUrl(station.id, now.toLocalDate()))
+            ?.let { Air4Thai.latestHour(it, now) }
+        return AirSnapshot(
+            pm25 = hour?.first ?: station.dayMean,
+            pm10 = null,
+            usAqi = null,
+            station = AirStation(
+                nameTh = station.nameTh,
+                nameEn = station.nameEn,
+                time = hour?.second ?: station.time,
+                isDayMean = hour == null
+            )
+        )
+    }
+
+    private fun fetchModelAir(lat: Double, lon: Double): AirSnapshot? {
         val url =
             "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=pm2_5,pm10,us_aqi&timezone=auto"
         val json = getJson(url) ?: return null

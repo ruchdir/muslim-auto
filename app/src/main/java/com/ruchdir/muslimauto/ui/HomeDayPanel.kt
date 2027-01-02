@@ -306,6 +306,7 @@ internal fun WeatherCells(ambient: AmbientDashboardState, strings: AppStrings, i
     val temperature = ambient.temperatureC?.let { "${it.roundToInt()}°" } ?: "--°"
     val condition = AmbientDashboardRepository.weatherConditionLabel(ambient.weatherCode, isThai)
     val dustValue = ambient.pm25?.roundToInt()?.toString() ?: "--"
+    val dustSource = airSourceLine(ambient, isThai)
     // The level is written as well as coloured.
     val dustLabel = "PM2.5 ${if (isThai) level.thLabel else level.enLabel}"
     val humidity = ambient.humidityPercent?.let { "$it%" } ?: "--"
@@ -315,31 +316,80 @@ internal fun WeatherCells(ambient: AmbientDashboardState, strings: AppStrings, i
         // A third of the width breaks words once the text is large, so they stand one under another.
         if (LocalDensity.current.fontScale > 1.3f) {
             WeatherCell(temperature, condition, Modifier.fillMaxWidth())
-            WeatherCell(dustValue, dustLabel, Modifier.fillMaxWidth(), dot = dust)
+            WeatherCell(dustValue, dustLabel, Modifier.fillMaxWidth(), dot = dust, unit = DUST_UNIT)
             WeatherCell(humidity, strings.humidityLabel, Modifier.fillMaxWidth())
         } else {
             Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 val third = Modifier.weight(1f).fillMaxHeight()
                 WeatherCell(temperature, condition, third)
                 VerticalDivider(color = MuslimAutoColors.BorderSubtle)
-                WeatherCell(dustValue, dustLabel, third, dot = dust)
+                WeatherCell(dustValue, dustLabel, third, dot = dust, unit = DUST_UNIT)
                 VerticalDivider(color = MuslimAutoColors.BorderSubtle)
                 WeatherCell(humidity, strings.humidityLabel, third)
             }
+        }
+        if (dustSource != null) {
+            Text(
+                text = dustSource,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MuslimAutoColors.TextSecondary,
+                textAlign = TextAlign.Center
+            )
         }
         HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
     }
 }
 
+private const val DUST_UNIT = "µg/m³"
+
+/** Says whether the dust figure was measured, where and when; nothing while there is no figure. */
+internal fun airSourceLine(ambient: AmbientDashboardState, isThai: Boolean): String? {
+    if (ambient.pm25 == null) return null
+    val station = ambient.airStation
+        ?: return if (isThai) "ฝุ่นเป็นค่าประมาณจากแบบจำลอง ไม่ได้วัดจากสถานี"
+        else "Dust is a model estimate, not a station reading"
+    val name = if (isThai) station.nameTh else station.nameEn
+    val time = station.time.format(DateTimeFormatter.ofPattern("HH:mm", Locale.US))
+    val mean = when {
+        !station.isDayMean -> ""
+        isThai -> " (เฉลี่ย 24 ชม.)"
+        else -> " (24 h average)"
+    }
+    return if (isThai) "ฝุ่นวัดที่ $name $time น.$mean" else "Dust measured at $name, $time$mean"
+}
+
 @Composable
-private fun WeatherCell(value: String, label: String, modifier: Modifier = Modifier, dot: Color? = null) {
+private fun WeatherCell(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    dot: Color? = null,
+    unit: String? = null
+) {
     Column(
         modifier = modifier
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = value, style = figureStyle(28), color = MuslimAutoColors.TextPrimary)
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                text = value,
+                modifier = Modifier.alignByBaseline(),
+                style = figureStyle(28),
+                color = MuslimAutoColors.TextPrimary
+            )
+            // Beside the figure, so that it is not taken for an air quality index.
+            if (unit != null) {
+                Text(
+                    text = unit,
+                    modifier = Modifier.alignByBaseline(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MuslimAutoColors.TextSecondary
+                )
+            }
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)

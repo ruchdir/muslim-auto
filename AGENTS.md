@@ -66,6 +66,7 @@ app/src/main/assets/   Qur'an text, Adhan and Du'a recordings, Tafsir
 - Recorded commentary comes from `tts/audio/NNN.mp3` in a user-configured GitHub repository (`home/TafsirAudioStore`), with a read-only token typed on the phone, kept encrypted by the Android Keystore. Never build a token into the app, log it, or add it to the settings backup.
 
 ### G. Phone UI and Updates
+- PM2.5 is the nearest Air4Thai station's hourly figure (`home/Air4Thai`), else Open-Meteo's model; the phone's Home says which, where and when. Air4Thai sends an incomplete certificate chain: `res/xml/network_security_config.xml` trusts Let's Encrypt's YR intermediates for that host only (they expire September 2028). Never turn certificate checking off or allow cleartext for it.
 - Full-screen phone pages use `ActivityOverlay`, not a `Dialog`. Effects that act on a page's contents belong inside the page.
 - Unauthenticated GitHub Releases update checks handle `404` by opening the releases page. Do not put a GitHub token in the app.
 - The phone checks for a newer release when the app is opened (`ui/UpdatePrompt`, at most every 6 hours) and only speaks up when there is one: a window, and after it is put off, an icon beside the microphone on Home only, until the file is downloaded. A failed check is silent. Nothing is downloaded without a press.

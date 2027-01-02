@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    air4thai.pcd.go.th sends its Let's Encrypt certificate without the matching intermediate, which
+    Android does not go looking for. These are Let's Encrypt's own YR1-YR3 intermediates from
+    https://letsencrypt.org/certificates/ (valid to September 2028), trusted for that host alone and
+    beside the system's roots, so the certificate and the name are still checked.
+-->
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="false">air4thai.pcd.go.th</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/lets_encrypt_yr" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

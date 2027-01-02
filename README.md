@@ -16,7 +16,7 @@ On the phone the bottom bar has **Home** (prayer, Qibla, daily Ayah, Du'a, nearb
 ### Prayer
 - Next prayer with countdown on a 24-hour dial, on the car and the phone.
 - Optional offline Adhan and on-screen alert, and a Qibla compass relative to the front of the car.
-- GPS or network location, weather and PM2.5 / US AQI, and an optional night dimmer.
+- GPS or network location, weather and PM2.5, and an optional night dimmer. In Thailand the PM2.5 figure is the nearest station's hourly reading from the Pollution Control Department ([Air4Thai](http://air4thai.pcd.go.th)); elsewhere it is Open-Meteo's model estimate.
 
 ### Qur'an
 - 114 Surahs with a choice of reciters, offline download, and steering wheel play, pause and skip.
