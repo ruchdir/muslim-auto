@@ -128,6 +128,7 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
@@ -268,6 +269,7 @@ private fun MuslimAutoCompanionScreen() {
     var showOverlayPrompt by remember { mutableStateOf(false) }
     var isKaraokeOpen by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var showAllahNames by rememberSaveable { mutableStateOf(false) }
     val reduceMotion = remember {
         Settings.Global.getFloat(
             context.contentResolver,
@@ -653,6 +655,7 @@ private fun MuslimAutoCompanionScreen() {
                 onSwitchLanguage = {
                     DashBridgeController.setLanguage(if (isThai) AppLanguage.EN else AppLanguage.TH)
                 },
+                onOpenAllahNames = { openFromMenu { showAllahNames = true } },
                 onOpenSettings = { openFromMenu { showSettingsSheet = true } },
                 onOpenCarGuide = { openFromMenu { DashBridgeController.selectPhoneTab(PhoneTab.CAR) } }
             )
@@ -792,6 +795,12 @@ private fun MuslimAutoCompanionScreen() {
             onRetry = triggerVoiceCommand,
             onDismiss = { CarVoiceCommandManager.cancelListening() }
         )
+    }
+
+    if (showAllahNames) {
+        ActivityOverlay(onDismiss = { showAllahNames = false }) {
+            AsmaulHusnaPage(isThai = uiState.language == AppLanguage.TH, onClose = { showAllahNames = false })
+        }
     }
 
     if (showSettingsSheet) {
@@ -965,13 +974,14 @@ private fun detachFromParent(view: View) {
     )
 }
 
-/** What is used now and then: the language, the settings and how to set up the car. */
+/** What is used now and then: the 99 names, the language, the settings and how to set up the car. */
 @Composable
 private fun PhoneMenuDrawer(
     drawerState: DrawerState,
     strings: AppStrings,
     isThai: Boolean,
     onSwitchLanguage: () -> Unit,
+    onOpenAllahNames: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCarGuide: () -> Unit
 ) {
@@ -989,6 +999,12 @@ private fun PhoneMenuDrawer(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground
+            )
+            NavigationDrawerItem(
+                label = { Text(if (isThai) "99 พระนามของอัลลอฮ์" else "99 Names of Allah") },
+                icon = { Icon(Icons.Rounded.Star, contentDescription = null) },
+                selected = false,
+                onClick = onOpenAllahNames
             )
             NavigationDrawerItem(
                 label = { Text(if (isThai) "Switch to English" else "เปลี่ยนเป็นภาษาไทย") },

@@ -29,7 +29,14 @@ data class DuaItem(
     val transliteration: String,
     val translationTh: String,
     val translationEn: String,
-    val hasBundledStudioAudio: Boolean = false
+    val hasBundledStudioAudio: Boolean = false,
+    /** The group it is searched under: an id of [DuaLibraryRepository]'s categories. */
+    val categoryId: String? = null,
+    /** The hadith or Ayah it comes from, how many times it is said, and any doubt about it. */
+    val reference: String = "",
+    val repeat: Int = 1,
+    val noteTh: String = "",
+    val noteEn: String = ""
 )
 
 enum class DuaVoiceGender(val id: String) {
@@ -70,6 +77,7 @@ object DuaRepository {
     val items: List<DuaItem> = listOf(
         DuaItem(
             id = "leaving_home",
+            categoryId = "home",
             titleTh = "ดุอาอ์ออกจากบ้าน",
             titleEn = "Leaving Home",
             arabicText = "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
@@ -80,6 +88,7 @@ object DuaRepository {
         ),
         DuaItem(
             id = "riding_vehicle",
+            categoryId = "travel",
             titleTh = "ดุอาอ์ขับขี่ / ยานพาหนะ",
             titleEn = "Riding / Driving Vehicle",
             arabicText = "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ",
@@ -90,6 +99,7 @@ object DuaRepository {
         ),
         DuaItem(
             id = "morning_adhkar",
+            categoryId = "morning",
             titleTh = "อัซการยามเช้า",
             titleEn = "Morning Adhkar",
             arabicText = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
@@ -99,6 +109,7 @@ object DuaRepository {
         ),
         DuaItem(
             id = "evening_adhkar",
+            categoryId = "evening",
             titleTh = "อัซการยามเย็น",
             titleEn = "Evening Adhkar",
             arabicText = "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
@@ -108,6 +119,7 @@ object DuaRepository {
         ),
         DuaItem(
             id = "rain_dua",
+            categoryId = "weather",
             titleTh = "ดุอาอ์เมื่อฝนตก",
             titleEn = "Rain While Driving",
             arabicText = "اللَّهُمَّ صَيِّبًا نَافِعًا",
@@ -117,6 +129,7 @@ object DuaRepository {
         ),
         DuaItem(
             id = "returning_home",
+            categoryId = "home",
             titleTh = "ดุอาอ์กลับถึงบ้าน",
             titleEn = "Returning Home",
             arabicText = "آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ",

@@ -4,7 +4,7 @@ Instructions and architectural invariants for AI coding agents working in this r
 
 ## 1. Project Overview
 
-**Muslim Auto** is a sideloadable Android Auto and phone app in Kotlin on Jetpack Car App Library (`androidx.car.app:app` and `app-projected` `1.7.0`). It holds only prayer times, Qur'an, Du'a, Tafsir, nearby mosques and halal food, voice control and YouTube. Do not add other features without being asked.
+**Muslim Auto** is a sideloadable Android Auto and phone app in Kotlin on Jetpack Car App Library (`androidx.car.app:app` and `app-projected` `1.7.0`). It holds only prayer times, Qur'an, Du'a, the 99 Names of Allah, Tafsir, nearby mosques and halal food, voice control and YouTube. Do not add other features without being asked.
 
 The car display is drawn by the app and has two modes (`DashMode`):
 
@@ -70,11 +70,17 @@ app/src/main/assets/   Qur'an text, Adhan and Du'a recordings, Tafsir
 - Full-screen phone pages use `ActivityOverlay`, not a `Dialog`. Effects that act on a page's contents belong inside the page.
 - Unauthenticated GitHub Releases update checks handle `404` by opening the releases page. Do not put a GitHub token in the app.
 - The phone checks for a newer release when the app is opened (`ui/UpdatePrompt`, at most every 6 hours) and only speaks up when there is one: a window, and after it is put off, an icon beside the microphone on Home only, until the file is downloaded. A failed check is silent. Nothing is downloaded without a press.
-- The phone's bottom bar is Home, Qur'an, Du'a, Qibla, Nearby, Car screen (`PhoneTab`); with names shown and large text it takes two rows. Each tab has its own top bar (`PhoneTopBar`) whose only shared button is the microphone; language, settings and the car guide are in Home's drawer. YouTube has no phone tab: it is at the top of the Car screen tab. Only selecting Home changes what the car shows; the car changing screens must not move the phone, except that opening a YouTube address with no car connected goes to the Car screen tab. Home order: the day's arc with the time and both dates, the five prayer times and countdown, temperature/PM2.5/humidity, the place, days to Ramadan (`home/RamadanCountdown`, Umm al-Qura, and the screen says the sighting can differ), Surah Al-Kahf on Fridays, daily Ayah. Home has no prayer dial and no Du'a, Qibla or nearby places: those are tabs. The car screens are not affected by this.
+- The phone's bottom bar is Home, Qur'an, Du'a, Qibla, Nearby, Car screen (`PhoneTab`); with names shown and large text it takes two rows. Each tab has its own top bar (`PhoneTopBar`) whose only shared button is the microphone; the 99 Names, language, settings and the car guide are in Home's drawer. YouTube has no phone tab: it is at the top of the Car screen tab. Only selecting Home changes what the car shows; the car changing screens must not move the phone, except that opening a YouTube address with no car connected goes to the Car screen tab. Home order: the day's arc with the time and both dates, the five prayer times and countdown, temperature/PM2.5/humidity, the place, days to Ramadan (`home/RamadanCountdown`, Umm al-Qura, and the screen says the sighting can differ), Surah Al-Kahf on Fridays, daily Ayah. Home has no prayer dial and no Du'a, Qibla or nearby places: those are tabs. The car screens are not affected by this.
 - Home has one look (`ui/HomeSections`): no cards; each part is a hairline, a `HomeSection` heading and plain content on the page margin; things that open are `HomeRow`, reading aloud is `ListenButton`, a choice is marked by a rule under it. Build anything new on Home from these.
 - Top bars hold one line of title, so that it sits at the same height on every tab. One setting (`CarAppearance.showMenuLabels`, off by default) shows names under the icons of both the phone's bottom bar and the car's side menu; a hidden name is still the button's spoken name.
 - Release builds are shrunk and optimised by R8, which the tests do not run. After adding code that is reached by reflection or by name, try a release build on a phone and in the car.
 - "Show on the car screen" (`update/CarListing`, `ui/CarListingCard`, on the Car screen tab) asks the system installer to install the app's own APK again, naming Google Play, so Android Auto lists it. Only ever this app's APK, only on a button press, confirmed in the system's window. Not yet verified on a phone; keep the KingInstaller instructions until it is.
+
+### H. UmmahAPI: the 99 Names and the longer Du'a collection (phone only)
+- Fetched while the app runs (`home/UmmahApi`), kept on the phone and refreshed monthly. The service states no licence: never commit its data or build it into the APK.
+- The Thai (`home/AsmaulHusnaThai`, `assets/dua_library_th.json`) was translated from the Arabic by AI and is unreviewed; the pages say so. Each entry is tied to its Arabic, so changed or reordered data shows English alone, never the wrong Thai.
+- Both languages are shown: the one chosen first, the other smaller under it.
+- The car, voice and automation use only `DuaRepository.items`, the six with recordings.
 
 ## 4. Build, Install and Test
 

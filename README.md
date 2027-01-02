@@ -11,7 +11,7 @@ An **Android Auto** and phone app in Kotlin (Jetpack Compose Material 3 on the p
 
 ## Features
 
-On the phone the bottom bar has **Home** (time and dates, prayer times, weather and PM2.5, days to Ramadan, daily Ayah), **Qur'an** (all 114 Surahs), **Du'a** (every Du'a as a list, with search), **Qibla**, **Nearby** (mosques and halal food) and **Car screen** (YouTube for the car, whether Android Auto can see the app, and how to set it up). Each tab has its own top bar with the microphone; language and settings are in the menu on Home.
+On the phone the bottom bar has **Home** (time and dates, prayer times, weather and PM2.5, days to Ramadan, daily Ayah), **Qur'an** (all 114 Surahs), **Du'a** (Du'as by group, with search), **Qibla**, **Nearby** (mosques and halal food) and **Car screen** (YouTube for the car, whether Android Auto can see the app, and how to set it up). Each tab has its own top bar with the microphone; the 99 Names of Allah, language and settings are in the menu on Home.
 
 ### Prayer
 - Next prayer with countdown: on a 24-hour dial in the car, and on the day's arc on the phone.
@@ -27,7 +27,12 @@ On the phone the bottom bar has **Home** (time and dates, prayer times, weather 
 - Recently played Surahs, to carry on where you left off.
 
 ### Du'a
-- Travel Du'as in Arabic with translation, read with bundled recordings or the phone's voice. The riding Du'a can play when Android Auto connects.
+- Six travel and daily Du'as in Arabic with translation, read with bundled recordings or the phone's voice. The riding Du'a can play when Android Auto connects. The car shows these.
+- On the phone, 127 more in 27 groups from [UmmahAPI](https://ummahapi.com), with Arabic, transliteration, Thai and English, the source and any doubt about it, searched by keyword.
+
+### 99 Names of Allah
+- On the phone, from UmmahAPI: Arabic, transliteration, and Thai and English meanings.
+- The Thai here and in the longer Du'a collection is translated by AI and not reviewed.
 
 ### Nearby
 - Mosques and halal food from OpenStreetMap, as pins on a map or a list, with navigation in Google Maps. The map may not list every place.
@@ -99,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-aa-dhu.ps1
 | --- | --- |
 | `androidx.car.app.ACCESS_SURFACE` and `NAVIGATION_TEMPLATES` | Draw the car screen |
 | Location | Prayer times, Qibla, weather, nearby places, speed |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Qur'an audio, weather, maps, YouTube |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Qur'an audio, weather, maps, YouTube, Du'as and the 99 Names |
 | `RECORD_AUDIO`, `FOREGROUND_SERVICE_MICROPHONE` | Voice commands and the optional wake word |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` | Keep audio playing after the app is closed |
 | `SYSTEM_ALERT_WINDOW` (optional) | Floating video window |

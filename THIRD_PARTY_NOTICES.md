@@ -19,6 +19,10 @@ No permission to reuse these is given here. Check them before redistributing the
 - The Adhan recordings (`app/src/main/assets/adhan_audio`)
 - The Du'a recordings (`app/src/main/assets/dua_audio`)
 
+## UmmahAPI
+
+The longer Du'a collection and the 99 Names of Allah are fetched from [UmmahAPI](https://ummahapi.com) while the app runs and kept on that phone. The service is free to call and states no licence for its data, so none of it is in this repository or the app. The Thai beside it (`app/src/main/assets/dua_library_th.json`, `home/AsmaulHusnaThai.kt`) was translated from the Arabic by AI and has not been reviewed.
+
 ## Thai Tafsir
 
 `app/src/main/assets/tafsir_th` is a machine translation of Tafsir Ibn Kathir that has not been reviewed.
