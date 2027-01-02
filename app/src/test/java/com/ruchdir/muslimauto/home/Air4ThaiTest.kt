@@ -53,6 +53,27 @@ class Air4ThaiTest {
     }
 
     @Test
+    fun keepsOnlyWhatTheStationMeasures() {
+        val feed = JSONObject(
+            """{"stations":[{"stationID":"a","lat":"13.75","long":"100.5","AQILast":{
+                "date":"2027-01-02","time":"07:00","PM25":{"value":"48.8"},"O3":{"value":"26"},
+                "PM10":{"value":"-1"},"AQI":{"aqi":"131"}}}]}"""
+        )
+        val found = Air4Thai.nearest(feed, 13.75, 100.5, now)!!
+        assertEquals(mapOf(Pollutant.O3 to 26.0), found.gases)
+        assertEquals(131, found.thaiAqi)
+    }
+
+    @Test
+    fun worksOutTheUsIndexFromPm25() {
+        assertEquals(0, usAqiFromPm25(0.0))
+        assertEquals(50, usAqiFromPm25(9.0))
+        assertEquals(107, usAqiFromPm25(37.9))
+        assertEquals(151, usAqiFromPm25(55.5))
+        assertEquals(500, usAqiFromPm25(900.0))
+    }
+
+    @Test
     fun isOnlyAskedInAndAroundThailand() {
         assertTrue(Air4Thai.covers(13.75, 100.5))
         assertTrue(Air4Thai.covers(7.0, 100.47))

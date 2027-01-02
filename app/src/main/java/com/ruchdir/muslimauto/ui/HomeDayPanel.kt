@@ -1,5 +1,8 @@
 package com.ruchdir.muslimauto.ui
 
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -306,9 +309,11 @@ internal fun WeatherCells(ambient: AmbientDashboardState, strings: AppStrings, i
     val temperature = ambient.temperatureC?.let { "${it.roundToInt()}°" } ?: "--°"
     val condition = AmbientDashboardRepository.weatherConditionLabel(ambient.weatherCode, isThai)
     val dustValue = ambient.pm25?.roundToInt()?.toString() ?: "--"
-    val dustSource = airSourceLine(ambient, isThai)
+    // Where it was measured is on the page of all readings; only an estimate is marked here.
+    val estimate = ambient.pm25 != null && ambient.airStation == null
     // The level is written as well as coloured.
-    val dustLabel = "PM2.5 ${if (isThai) level.thLabel else level.enLabel}"
+    val dustLabel = "PM2.5 ${if (isThai) level.thLabel else level.enLabel}" +
+        if (estimate) { if (isThai) " (ประมาณ)" else " (estimate)" } else ""
     val humidity = ambient.humidityPercent?.let { "$it%" } ?: "--"
 
     Column {
@@ -328,36 +333,11 @@ internal fun WeatherCells(ambient: AmbientDashboardState, strings: AppStrings, i
                 WeatherCell(humidity, strings.humidityLabel, third)
             }
         }
-        if (dustSource != null) {
-            Text(
-                text = dustSource,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MuslimAutoColors.TextSecondary,
-                textAlign = TextAlign.Center
-            )
-        }
         HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
     }
 }
 
 private const val DUST_UNIT = "µg/m³"
-
-/** Says whether the dust figure was measured, where and when; nothing while there is no figure. */
-internal fun airSourceLine(ambient: AmbientDashboardState, isThai: Boolean): String? {
-    if (ambient.pm25 == null) return null
-    val station = ambient.airStation
-        ?: return if (isThai) "ฝุ่นเป็นค่าประมาณจากแบบจำลอง ไม่ได้วัดจากสถานี"
-        else "Dust is a model estimate, not a station reading"
-    val name = if (isThai) station.nameTh else station.nameEn
-    val time = station.time.format(DateTimeFormatter.ofPattern("HH:mm", Locale.US))
-    val mean = when {
-        !station.isDayMean -> ""
-        isThai -> " (เฉลี่ย 24 ชม.)"
-        else -> " (24 h average)"
-    }
-    return if (isThai) "ฝุ่นวัดที่ $name $time น.$mean" else "Dust measured at $name, $time$mean"
-}
 
 @Composable
 private fun WeatherCell(
@@ -407,82 +387,138 @@ private fun WeatherCell(
     }
 }
 
-/** Where the times, the weather and the searches are for. Pressing the place finds it again. */
+/**
+ * Where the times, the weather and the searches are for. Pressing the place finds it again.
+ * Home passes [onMoreClick] and shares the line with the way to all the readings.
+ */
 @Composable
 internal fun PlaceLine(
     ambient: AmbientDashboardState,
     strings: AppStrings,
     isThai: Boolean,
     onLocationClick: () -> Unit,
-    onRefreshClick: () -> Unit
+    onRefreshClick: () -> Unit,
+    onMoreClick: (() -> Unit)? = null
+) {
+    val compact = onMoreClick != null
+    // Large text leaves no room beside the place, so the button goes under it.
+    val below = LocalDensity.current.fontScale > 1.3f
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (compact) Arrangement.Start else Arrangement.Center
+            ) {
+                PlaceName(ambient, strings, isThai, compact, Modifier.weight(1f, fill = false), onLocationClick)
+                RefreshPlaceButton(ambient.isLoading, strings.reloadLabel, onRefreshClick)
+            }
+            if (onMoreClick != null && !below) MoreReadingsButton(isThai, onMoreClick)
+        }
+        if (onMoreClick != null && below) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                MoreReadingsButton(isThai, onMoreClick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceName(
+    ambient: AmbientDashboardState,
+    strings: AppStrings,
+    isThai: Boolean,
+    compact: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = if (isThai) "ใช้ตำแหน่งปัจจุบัน" else "Use current location",
+                onClick = onClick
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .heightIn(min = 48.dp)
-                .clickable(
-                    role = Role.Button,
-                    onClickLabel = if (isThai) "ใช้ตำแหน่งปัจจุบัน" else "Use current location",
-                    onClick = onLocationClick
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.LocationOn,
-                contentDescription = null,
-                tint = if (ambient.locationSource == LocationSourceKind.GPS) {
-                    MuslimAutoColors.StatusGreen
-                } else {
-                    MuslimAutoColors.TextSecondary
-                },
-                modifier = Modifier.size(16.dp)
+        val isGps = ambient.locationSource == LocationSourceKind.GPS
+        Icon(
+            imageVector = Icons.Rounded.LocationOn,
+            contentDescription = null,
+            tint = if (isGps) MuslimAutoColors.StatusGreen else MuslimAutoColors.TextSecondary,
+            modifier = Modifier.size(16.dp)
+        )
+        Column(modifier = Modifier.weight(1f, fill = false)) {
+            Text(
+                text = ambient.locationLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MuslimAutoColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-            Column(modifier = Modifier.weight(1f, fill = false)) {
+            val sub = when {
+                !ambient.hasLocationPermission -> strings.enableGpsHint
+                // On one line with the button, a found position needs no second line.
+                compact && isGps -> ""
+                else -> ambient.locationSubLabel
+            }
+            if (sub.isNotBlank()) {
                 Text(
-                    text = ambient.locationLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MuslimAutoColors.TextPrimary,
+                    text = sub,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (ambient.hasLocationPermission) {
+                        MuslimAutoColors.TextSecondary
+                    } else {
+                        MuslimAutoColors.AccentCyan
+                    },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                val sub = if (ambient.hasLocationPermission) ambient.locationSubLabel else strings.enableGpsHint
-                if (sub.isNotBlank()) {
-                    Text(
-                        text = sub,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (ambient.hasLocationPermission) {
-                            MuslimAutoColors.TextSecondary
-                        } else {
-                            MuslimAutoColors.AccentCyan
-                        },
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
         }
-        IconButton(onClick = onRefreshClick, modifier = Modifier.size(48.dp)) {
-            if (ambient.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MuslimAutoColors.AccentCyan
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = strings.reloadLabel,
-                    tint = MuslimAutoColors.AccentCyan,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+    }
+}
+
+@Composable
+private fun RefreshPlaceButton(isLoading: Boolean, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MuslimAutoColors.AccentCyan
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Rounded.Refresh,
+                contentDescription = label,
+                tint = MuslimAutoColors.AccentCyan,
+                modifier = Modifier.size(20.dp)
+            )
         }
+    }
+}
+
+@Composable
+private fun MoreReadingsButton(isThai: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = 48.dp),
+        contentPadding = PaddingValues(start = 8.dp)
+    ) {
+        Text(
+            text = if (isThai) "อากาศทั้งหมด" else "All readings",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MuslimAutoColors.AccentCyan
+        )
+        Icon(
+            Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = MuslimAutoColors.AccentCyan,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 

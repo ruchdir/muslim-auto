@@ -66,6 +66,19 @@ enum class LocationSourceKind {
     DEFAULT_FALLBACK
 }
 
+/** The rest of what the weather reply carries, shown on its own page. */
+data class WeatherDetail(
+    val dewPointC: Double? = null,
+    val windDirectionDeg: Double? = null,
+    val gustKmh: Double? = null,
+    val rainMm: Double? = null,
+    val rainChancePercent: Int? = null,
+    val uvMax: Double? = null,
+    val pressureHpa: Double? = null,
+    val cloudPercent: Int? = null,
+    val visibilityM: Double? = null
+)
+
 data class AmbientDashboardState(
     val isLoading: Boolean = false,
     val hasLocationPermission: Boolean = false,
@@ -86,6 +99,9 @@ data class AmbientDashboardState(
     val usAqi: Int? = null,
     /** Null when [pm25] is a computer model's estimate rather than a station's measurement. */
     val airStation: AirStation? = null,
+    val weatherDetail: WeatherDetail? = null,
+    /** The model's estimates, in µg/m³, whether or not a station is near. */
+    val modelGases: Map<Pollutant, Double> = emptyMap(),
     val prayerTimes: List<PrayerTimeEntry> = emptyList(),
     val hijriDateLabel: String = "",
     val hijriDateLabelTh: String = "",
@@ -174,15 +190,20 @@ object AmbientDashboardRepository {
             val weatherDeferred = async(Dispatchers.IO) {
                 fetchWeather(resolved.lat, resolved.lon)
             }
-            val airDeferred = async(Dispatchers.IO) {
-                fetchAirQuality(resolved.lat, resolved.lon)
+            val stationDeferred = async(Dispatchers.IO) {
+                fetchStationAir(resolved.lat, resolved.lon)
+            }
+            val modelDeferred = async(Dispatchers.IO) {
+                fetchModelAir(resolved.lat, resolved.lon)
             }
             val prayerDeferred = async(Dispatchers.IO) {
                 fetchPrayerTimes(resolved.lat, resolved.lon)
             }
 
             val weather = weatherDeferred.await()
-            val air = airDeferred.await()
+            val model = modelDeferred.await()
+            // A station's measurement where there is one near; the model elsewhere.
+            val air = stationDeferred.await() ?: model
             val prayer = prayerDeferred.await()
 
             val anySuccess = weather != null || air != null || prayer != null
@@ -200,6 +221,8 @@ object AmbientDashboardRepository {
                 pm10 = if (air?.pm25 != null) air.pm10 else currentBeforeFetch.pm10,
                 usAqi = if (air?.pm25 != null) air.usAqi else currentBeforeFetch.usAqi,
                 airStation = if (air?.pm25 != null) air.station else currentBeforeFetch.airStation,
+                weatherDetail = weather?.detail ?: currentBeforeFetch.weatherDetail,
+                modelGases = model?.gases?.takeIf { it.isNotEmpty() } ?: currentBeforeFetch.modelGases,
                 prayerTimes = prayer?.entries?.takeIf { it.isNotEmpty() } ?: currentBeforeFetch.prayerTimes,
                 hijriDateLabel = prayer?.hijriLabel?.takeIf { it.isNotBlank() } ?: currentBeforeFetch.hijriDateLabel,
                 hijriDateLabelTh = prayer?.let { it.hijriLabelTh.takeIf { _ -> it.hijriLabel.isNotBlank() } }
@@ -428,12 +451,15 @@ object AmbientDashboardRepository {
         val tempLowC: Double?,
         val humidity: Int,
         val windKmh: Double,
-        val weatherCode: Int
+        val weatherCode: Int,
+        val detail: WeatherDetail
     )
 
     private fun fetchWeather(lat: Double, lon: Double): WeatherSnapshot? {
         val url =
-            "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1"
+            "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m," +
+                "wind_direction_10m,wind_gusts_10m,precipitation,pressure_msl,cloud_cover,dew_point_2m,visibility" +
+                "&daily=temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max&timezone=auto&forecast_days=1"
         val json = getJson(url) ?: return null
         val current = json.optJSONObject("current") ?: return null
         val daily = json.optJSONObject("daily")
@@ -448,20 +474,34 @@ object AmbientDashboardRepository {
             tempLowC = minArr?.optDouble(0)?.takeIf { !it.isNaN() },
             humidity = current.optDouble("relative_humidity_2m", 0.0).roundToInt(),
             windKmh = current.optDouble("wind_speed_10m", 0.0),
-            weatherCode = current.optInt("weather_code", 0)
+            weatherCode = current.optInt("weather_code", 0),
+            detail = WeatherDetail(
+                dewPointC = current.number("dew_point_2m"),
+                windDirectionDeg = current.number("wind_direction_10m"),
+                gustKmh = current.number("wind_gusts_10m"),
+                rainMm = current.number("precipitation"),
+                rainChancePercent = daily.firstNumber("precipitation_probability_max")?.roundToInt(),
+                uvMax = daily.firstNumber("uv_index_max"),
+                pressureHpa = current.number("pressure_msl"),
+                cloudPercent = current.number("cloud_cover")?.roundToInt(),
+                visibilityM = current.number("visibility")
+            )
         )
     }
+
+    private fun JSONObject.number(key: String): Double? =
+        optDouble(key, Double.NaN).takeIf { !it.isNaN() }
+
+    private fun JSONObject?.firstNumber(key: String): Double? =
+        this?.optJSONArray(key)?.optDouble(0)?.takeIf { !it.isNaN() }
 
     private data class AirSnapshot(
         val pm25: Double?,
         val pm10: Double?,
         val usAqi: Int?,
-        val station: AirStation? = null
+        val station: AirStation? = null,
+        val gases: Map<Pollutant, Double> = emptyMap()
     )
-
-    /** A station's measurement where there is one near; the model elsewhere. */
-    private fun fetchAirQuality(lat: Double, lon: Double): AirSnapshot? =
-        fetchStationAir(lat, lon) ?: fetchModelAir(lat, lon)
 
     private fun fetchStationAir(lat: Double, lon: Double): AirSnapshot? {
         if (!Air4Thai.covers(lat, lon)) return null
@@ -477,20 +517,25 @@ object AmbientDashboardRepository {
                 nameTh = station.nameTh,
                 nameEn = station.nameEn,
                 time = hour?.second ?: station.time,
-                isDayMean = hour == null
+                isDayMean = hour == null,
+                dayMean = station.dayMean,
+                distanceKm = station.distanceKm,
+                thaiAqi = station.thaiAqi,
+                gases = station.gases
             )
         )
     }
 
     private fun fetchModelAir(lat: Double, lon: Double): AirSnapshot? {
         val url =
-            "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=pm2_5,pm10,us_aqi&timezone=auto"
+            "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=pm2_5,pm10,us_aqi,ozone,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide&timezone=auto"
         val json = getJson(url) ?: return null
         val current = json.optJSONObject("current") ?: return null
         val pm25 = current.optDouble("pm2_5", Double.NaN).takeIf { !it.isNaN() }
         val pm10 = current.optDouble("pm10", Double.NaN).takeIf { !it.isNaN() }
         val aqi = if (current.has("us_aqi")) current.optInt("us_aqi") else null
-        return AirSnapshot(pm25 = pm25, pm10 = pm10, usAqi = aqi)
+        val gases = Pollutant.entries.mapNotNull { gas -> current.number(gas.modelKey)?.let { gas to it } }.toMap()
+        return AirSnapshot(pm25 = pm25, pm10 = pm10, usAqi = aqi, gases = gases)
     }
 
     private data class PrayerSnapshot(

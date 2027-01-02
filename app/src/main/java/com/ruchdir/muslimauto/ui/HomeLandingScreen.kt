@@ -139,6 +139,7 @@ fun HomeLandingWorkspace(
     val quranState by QuranRepository.state.collectAsStateWithLifecycle()
     var isQuranFullscreen by remember { mutableStateOf(false) }
     var isQuranBookmarksDialogOpen by remember { mutableStateOf(false) }
+    var isAirPageOpen by rememberSaveable { mutableStateOf(false) }
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
 
     LaunchedEffect(Unit) {
@@ -174,7 +175,8 @@ fun HomeLandingWorkspace(
             strings = strings,
             isThai = isThai,
             onLocationClick = onRequestLocationAndRefresh,
-            onRefreshClick = onRefreshOnly
+            onRefreshClick = onRefreshOnly,
+            onMoreClick = { isAirPageOpen = true }
         )
 
         val today = now.toLocalDate()
@@ -271,6 +273,12 @@ fun HomeLandingWorkspace(
             },
             onDismiss = { isQuranBookmarksDialogOpen = false }
         )
+    }
+
+    if (isAirPageOpen) {
+        ActivityOverlay(onDismiss = { isAirPageOpen = false }) {
+            AirWeatherPage(ambient = ambient, isThai = isThai, onClose = { isAirPageOpen = false })
+        }
     }
 }
 

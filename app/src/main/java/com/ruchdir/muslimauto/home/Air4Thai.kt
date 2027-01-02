@@ -8,7 +8,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.asin
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -17,8 +19,52 @@ data class AirStation(
     val nameTh: String,
     val nameEn: String,
     val time: LocalDateTime,
-    /** The station's average of the last 24 hours, used when its hourly figure cannot be had. */
-    val isDayMean: Boolean
+    /** True when the hourly figure could not be had and the 24-hour average stands in for it. */
+    val isDayMean: Boolean,
+    /** PM2.5 averaged over the last 24 hours. */
+    val dayMean: Double? = null,
+    val distanceKm: Double? = null,
+    /** The Thai index, which is worked out from 24-hour and other averages. */
+    val thaiAqi: Int? = null,
+    /** Only what this station measures, in [Pollutant.stationUnit]. */
+    val gases: Map<Pollutant, Double> = emptyMap()
+)
+
+/** What is measured or estimated besides PM2.5. */
+enum class Pollutant(
+    val feedKey: String,
+    val modelKey: String,
+    val thName: String,
+    val enName: String,
+    /** The unit Air4Thai gives it in. The model gives all of them in µg/m³. */
+    val stationUnit: String
+) {
+    PM10("PM10", "pm10", "PM10", "PM10", "µg/m³"),
+    O3("O3", "ozone", "โอโซน (O₃)", "Ozone (O₃)", "ppb"),
+    CO("CO", "carbon_monoxide", "คาร์บอนมอนอกไซด์ (CO)", "Carbon monoxide (CO)", "ppm"),
+    NO2("NO2", "nitrogen_dioxide", "ไนโตรเจนไดออกไซด์ (NO₂)", "Nitrogen dioxide (NO₂)", "ppb"),
+    SO2("SO2", "sulphur_dioxide", "ซัลเฟอร์ไดออกไซด์ (SO₂)", "Sulphur dioxide (SO₂)", "ppb")
+}
+
+/**
+ * The US index for a PM2.5 figure (EPA breakpoints of 2024), which other apps show large. Worked
+ * out from the latest hour it is an indication, not the official 24-hour index.
+ */
+fun usAqiFromPm25(pm25: Double): Int {
+    val value = floor(pm25.coerceAtLeast(0.0) * 10 + 1e-6) / 10
+    val (low, high, from, to) = US_AQI_STEPS.firstOrNull { value <= it.high } ?: US_AQI_STEPS.last()
+    return (from + (to - from) * (value - low) / (high - low)).roundToInt().coerceAtMost(500)
+}
+
+private data class AqiStep(val low: Double, val high: Double, val from: Int, val to: Int)
+
+private val US_AQI_STEPS = listOf(
+    AqiStep(0.0, 9.0, 0, 50),
+    AqiStep(9.1, 35.4, 51, 100),
+    AqiStep(35.5, 55.4, 101, 150),
+    AqiStep(55.5, 125.4, 151, 200),
+    AqiStep(125.5, 225.4, 201, 300),
+    AqiStep(225.5, 325.4, 301, 500)
 )
 
 /**
@@ -39,7 +85,10 @@ object Air4Thai {
         val nameTh: String,
         val nameEn: String,
         val dayMean: Double,
-        val time: LocalDateTime
+        val time: LocalDateTime,
+        val distanceKm: Double,
+        val thaiAqi: Int?,
+        val gases: Map<Pollutant, Double>
     )
 
     /** Whether asking is worth it: a box a little wider than Thailand. */
@@ -74,7 +123,13 @@ object Air4Thai {
                 nameTh = station.optString("nameTH"),
                 nameEn = station.optString("nameEN"),
                 dayMean = value,
-                time = time
+                time = time,
+                distanceKm = distance,
+                thaiAqi = last.optJSONObject("AQI")?.optString("aqi")?.toIntOrNull()?.takeIf { it >= 0 },
+                gases = Pollutant.entries.mapNotNull { gas ->
+                    last.optJSONObject(gas.feedKey)?.optString("value")?.toDoubleOrNull()
+                        ?.takeIf { it >= 0 }?.let { gas to it }
+                }.toMap()
             )
         }.minByOrNull { it.first }?.second
     }
