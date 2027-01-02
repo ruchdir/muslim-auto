@@ -25,4 +25,4 @@ No permission to reuse these is given here. Check them before redistributing the
 
 ## Services
 
-Recitations, prayer times, weather and places come from online services while the app runs, each under its own terms. YouTube is a trademark of Google LLC.
+Recitations, prayer times, weather, air quality and places come from online services while the app runs, each under its own terms. PM2.5 in Thailand is from [Air4Thai](http://air4thai.pcd.go.th), the Pollution Control Department; weather and model estimates are from [Open-Meteo](https://open-meteo.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). YouTube is a trademark of Google LLC.

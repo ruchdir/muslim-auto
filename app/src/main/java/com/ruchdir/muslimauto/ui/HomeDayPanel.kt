@@ -311,8 +311,8 @@ internal fun WeatherCells(ambient: AmbientDashboardState, strings: AppStrings, i
     val dustValue = ambient.pm25?.roundToInt()?.toString() ?: "--"
     // Where it was measured is on the page of all readings; only an estimate is marked here.
     val estimate = ambient.pm25 != null && ambient.airStation == null
-    // The level is written as well as coloured.
-    val dustLabel = "PM2.5 ${if (isThai) level.thLabel else level.enLabel}" +
+    // The level is written as well as coloured, on its own line: the longer ones do not fit beside the dot.
+    val dustLevel = (if (isThai) level.thLabel else level.enLabel) +
         if (estimate) { if (isThai) " (ประมาณ)" else " (estimate)" } else ""
     val humidity = ambient.humidityPercent?.let { "$it%" } ?: "--"
 
@@ -321,14 +321,14 @@ internal fun WeatherCells(ambient: AmbientDashboardState, strings: AppStrings, i
         // A third of the width breaks words once the text is large, so they stand one under another.
         if (LocalDensity.current.fontScale > 1.3f) {
             WeatherCell(temperature, condition, Modifier.fillMaxWidth())
-            WeatherCell(dustValue, dustLabel, Modifier.fillMaxWidth(), dot = dust, unit = DUST_UNIT)
+            WeatherCell(dustValue, "PM2.5", Modifier.fillMaxWidth(), dot = dust, unit = DUST_UNIT, detail = dustLevel)
             WeatherCell(humidity, strings.humidityLabel, Modifier.fillMaxWidth())
         } else {
             Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 val third = Modifier.weight(1f).fillMaxHeight()
                 WeatherCell(temperature, condition, third)
                 VerticalDivider(color = MuslimAutoColors.BorderSubtle)
-                WeatherCell(dustValue, dustLabel, third, dot = dust, unit = DUST_UNIT)
+                WeatherCell(dustValue, "PM2.5", third, dot = dust, unit = DUST_UNIT, detail = dustLevel)
                 VerticalDivider(color = MuslimAutoColors.BorderSubtle)
                 WeatherCell(humidity, strings.humidityLabel, third)
             }
@@ -345,7 +345,8 @@ private fun WeatherCell(
     label: String,
     modifier: Modifier = Modifier,
     dot: Color? = null,
-    unit: String? = null
+    unit: String? = null,
+    detail: String? = null
 ) {
     Column(
         modifier = modifier
@@ -379,6 +380,14 @@ private fun WeatherCell(
             }
             Text(
                 text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MuslimAutoColors.TextSecondary,
+                textAlign = TextAlign.Center
+            )
+        }
+        if (detail != null) {
+            Text(
+                text = detail,
                 style = MaterialTheme.typography.bodySmall,
                 color = MuslimAutoColors.TextSecondary,
                 textAlign = TextAlign.Center
