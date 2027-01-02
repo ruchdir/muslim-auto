@@ -40,6 +40,7 @@
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 56px; align-items: start; }
   main { min-width: 0; }
   .sidebar { position: sticky; top: 32px; }
+  .sidebar { max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
   .toc { border-left: 1px solid var(--line); padding: 4px 0 4px 18px; }
   .toc-title { font-family: "Taviraj", serif; font-size: 1.05rem; color: var(--brass); margin-bottom: 12px; letter-spacing: 0.02em; }
   .toc ul { list-style: none; margin: 0; padding: 0; }
@@ -54,11 +55,18 @@
   section[id], h3[id] { scroll-margin-top: 28px; }
   .screen { border: 1px solid var(--line); border-radius: 8px; }
   section { padding: 64px 0 0; }
-  dl { margin: 0 0 40px; }
-  dl div { display: grid; grid-template-columns: 13rem 1fr; gap: 8px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
-  dt { font-family: "Taviraj", serif; font-weight: 300; font-size: 1.3rem; }
-  dd { margin: 0; color: var(--muted); }
-  .phone { display: grid; grid-template-columns: 280px 1fr; gap: 48px; align-items: center; }
+  #car h3, #phone h3 { margin: 40px 0 8px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--brass); }
+  #car h3:first-of-type, #phone h3:first-of-type { margin-top: 0; }
+  #car > p, #phone > p { color: var(--muted); max-width: 46em; }
+  .new { display: inline-block; margin-left: 6px; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; font: 400 0.8rem/1.9 "IBM Plex Sans Thai", system-ui, sans-serif; color: var(--muted); vertical-align: middle; }
+  .shots { display: grid; gap: 20px 16px; margin-top: 18px; align-items: start; }
+  .shots.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shots.one { grid-template-columns: minmax(0, 1fr); }
+  .shots.tall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  figure { margin: 0; }
+  figure a { display: block; border-radius: 8px; }
+  figcaption { margin-top: 8px; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+  .sample { margin-top: 32px; font-size: 0.9rem; }
   ol { margin: 0; padding-left: 1.4em; }
   li { margin-bottom: 12px; }
   li::marker { color: var(--brass); }
@@ -78,6 +86,7 @@
   .notes p { margin-bottom: 12px; max-width: 44em; }
   footer { margin-top: 72px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); }
   @media (max-width: 980px) {
+    .sidebar { max-height: none; overflow: visible; }
     .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .sidebar { order: -1; position: sticky; top: 0; z-index: 10; background: rgba(11, 37, 38, 0.94); backdrop-filter: blur(8px); margin: 0 -20px 24px; padding: 10px 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .toc { border-left: 0; padding: 0; display: flex; align-items: center; gap: 14px; overflow-x: auto; scrollbar-width: none; }
@@ -90,10 +99,8 @@
   }
   @media (max-width: 720px) {
     header { padding-top: 40px; }
-    dl div { grid-template-columns: 1fr; }
-    .phone { grid-template-columns: 1fr; }
-    .phone img { max-width: 280px; margin: 0 auto; }
-    .phone > div { order: -1; }
+    .shots.wide { grid-template-columns: minmax(0, 1fr); }
+    .shots.tall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 </head>
@@ -108,31 +115,103 @@
 
 <div class="wrap layout">
 <main>
-  <img class="screen" src="assets/car-home.png" width="1920" height="1080"
+  <img class="screen" src="assets/car-home.png" width="1280" height="720"
        alt="หน้าแรกบนจอรถ มีหน้าปัด 24 ชั่วโมงบอกเวลาละหมาดถัดไป อายะฮ์ประจำวัน และเมนูดุอาอ์ ตัฟซีร มัสยิดใกล้ฉัน YouTube">
 
   <section id="car">
     <h2>บนจอรถ</h2>
-    <dl>
-      <div><dt>เวลาละหมาด</dt><dd>หน้าปัด 24 ชั่วโมง บอกเวลาถัดไปและนับถอยหลัง มีอะซานและแจ้งเตือนให้เปิดเอง พร้อมทิศกิบลัตเทียบกับหน้ารถ</dd></div>
-      <div><dt>อัลกุรอาน</dt><dd>ครบ 114 ซูเราะฮ์ เลือกกอรีได้ ดาวน์โหลดไว้ฟังออฟไลน์ และกดเล่น หยุด ข้าม จากปุ่มบนพวงมาลัย</dd></div>
-      <div><dt>ดุอาอ์</dt><dd>ดุอาอ์เดินทาง ภาษาอาหรับพร้อมคำแปล เปิดเสียงอ่านได้ และตั้งให้อ่านดุอาอ์ขึ้นพาหนะเมื่อต่อรถ</dd></div>
-      <div><dt>มัสยิดและร้านฮาลาล</dt><dd>หาที่ใกล้ตัวจาก OpenStreetMap บนแผนที่หรือรายการ แล้วนำทางด้วย Google Maps (แผนที่อาจไม่ครบทุกแห่ง)</dd></div>
-      <div><dt>สั่งด้วยเสียง</dt><dd>กดไมโครโฟน หรือเปิดคำปลุก “สวัสดีฮาน” สั่งได้ทั้งภาษาไทยและอังกฤษ</dd></div>
-      <div><dt>YouTube</dt><dd>ดูเต็มจอ มีแป้นพิมพ์บนจอรถ และตั้งให้บังภาพขณะรถเคลื่อนได้</dd></div>
-    </dl>
-    <img class="screen" src="assets/car-quran.png" width="1920" height="1080"
-         alt="หน้าฟังอัลกุรอาน คำที่กำลังอ่านเป็นสีทอง มีคำแปลไทยและวงแหวนบอกอายะฮ์รอบปุ่มเล่น">
-    <p class="notes">คำที่กำลังอ่านจะเป็นสีทอง พร้อมคำแปลไทยหรืออังกฤษ และสั่งอ่านซ้ำทีละอายะฮ์ได้</p>
+    <h3 id="car-home">หน้าแรก</h3>
+    <p>หน้าปัด 24 ชั่วโมงบอกเวลาละหมาดถัดไปและนับถอยหลัง ด้านข้างมีอายะฮ์ประจำวัน ทางลัดไปดุอาอ์ ตัฟซีร มัสยิดใกล้ฉัน และ YouTube แถบล่างเป็นเครื่องเล่นอัลกุรอาน</p>
+    <div class="shots wide">
+      <figure><a href="assets/car-split.webp"><img class="screen" src="assets/car-split.webp" width="860" height="680" loading="lazy" alt="หน้าแรกบนจอรถขนาดแคบ มีหน้าปัดเวลาละหมาด อายะฮ์ประจำวัน และเครื่องเล่นอัลกุรอาน"></a><figcaption>จอที่แคบกว่าหรือจอแบ่งครึ่งจัดหน้าใหม่ให้เอง</figcaption></figure>
+      <figure><a href="assets/car-menu.webp"><img class="screen" src="assets/car-menu.webp" width="1280" height="720" loading="lazy" alt="หน้าแรกบนจอรถเมื่อเมนูอยู่ด้านซ้าย มีชื่อกำกับใต้ไอคอน"></a><figcaption>ย้ายเมนูไปซ้ายหรือขวา เปิดชื่อเมนูและแบบกระจกได้</figcaption></figure>
+    </div>
+
+    <h3 id="car-prayer">เวลาละหมาดและกิบลัต</h3>
+    <p>ดูเวลาทั้งวันพร้อมเวลาที่เหลือ เปิดอะซานและแจ้งเตือนก่อนเข้าเวลาได้ ทิศกิบลัตเทียบกับหน้ารถ ใช้ GPS ตอนรถวิ่ง และเข็มทิศหรือเลือกทิศเองตอนจอด</p>
+    <div class="shots wide">
+      <figure><a href="assets/car-prayer.webp"><img class="screen" src="assets/car-prayer.webp" width="1280" height="720" loading="lazy" alt="หน้าเวลาละหมาดบนจอรถ หกช่องเวลา ช่องซุฮริถูกเน้นเป็นเวลาถัดไป"></a><figcaption>เวลาละหมาดทั้งวัน</figcaption></figure>
+      <figure><a href="assets/car-alert.webp"><img class="screen" src="assets/car-alert.webp" width="1280" height="720" loading="lazy" alt="ป้ายแจ้งเตือนบนหน้าแรกว่าอีก 5 นาทีจะเข้าเวลาซุฮริ พร้อมปุ่มปิด"></a><figcaption>แจ้งเตือนก่อนเข้าเวลา</figcaption></figure>
+      <figure><a href="assets/car-qibla.webp"><img class="screen" src="assets/car-qibla.webp" width="1280" height="720" loading="lazy" alt="เข็มทิศกิบลัตบนจอรถ บอกให้หันซ้ายจากหน้ารถ 73 องศา"></a><figcaption>ทิศกิบลัตเทียบกับหน้ารถ</figcaption></figure>
+    </div>
+
+    <h3 id="car-quran">อัลกุรอาน</h3>
+    <p>ครบ 114 ซูเราะฮ์ เลือกกอรีได้ ดาวน์โหลดไว้ฟังออฟไลน์ และกดเล่น หยุด ข้าม จากปุ่มบนพวงมาลัย คำที่กำลังอ่านเป็นสีทอง สั่งอ่านซ้ำทีละอายะฮ์และปรับจังหวะไฮไลต์ได้</p>
+    <div class="shots wide">
+      <figure><a href="assets/car-surahs.webp"><img class="screen" src="assets/car-surahs.webp" width="1280" height="720" loading="lazy" alt="รายการซูเราะฮ์บนจอรถ มีปุ่มค้นหา รายการที่ชอบ เลือกกอรี และดาวน์โหลด"></a><figcaption>รายการซูเราะฮ์และกอรี</figcaption></figure>
+      <figure><a href="assets/car-karaoke.webp"><img class="screen" src="assets/car-karaoke.webp" width="1280" height="720" loading="lazy" alt="หน้าฟังอัลกุรอาน คำที่กำลังอ่านเป็นสีทอง มีคำแปลไทยและปุ่มเล่นขนาดใหญ่"></a><figcaption>อ่านตามทีละคำ</figcaption></figure>
+      <figure><a href="assets/car-favorites.webp"><img class="screen" src="assets/car-favorites.webp" width="1280" height="720" loading="lazy" alt="หน้าอายะฮ์ที่ชอบบนจอรถ มีอายะตุลกุรซีย์พร้อมคำแปลและปุ่มฟัง"></a><figcaption>อายะฮ์ที่ชอบ ฟังต่อกันได้</figcaption></figure>
+    </div>
+
+    <h3 id="car-dua">ดุอาอ์และตัฟซีร</h3>
+    <p>บนจอรถมีดุอาอ์หลักสำหรับการเดินทางและประจำวันหกบท ภาษาอาหรับ คำอ่าน คำแปล และเสียงอ่าน ตั้งให้อ่านดุอาอ์ขึ้นพาหนะเมื่อต่อรถได้ ตัฟซีรอิบนุกะษีรของญุซ 30 อ่านทีละอายะฮ์ตามด้วยความหมายจนจบซูเราะฮ์ แล้วจึงเป็นคำอธิบาย (คำแปลไทยโดย AI ยังไม่ได้ตรวจ)</p>
+    <div class="shots wide">
+      <figure><a href="assets/car-dua.webp"><img class="screen" src="assets/car-dua.webp" width="1280" height="720" loading="lazy" alt="หน้าดุอาอ์บนจอรถ มีแท็บหกบท ตัวบทอาหรับ คำอ่าน และคำแปลไทย"></a><figcaption>ดุอาอ์พร้อมเสียงอ่าน</figcaption></figure>
+      <figure><a href="assets/car-tafsir.webp"><img class="screen" src="assets/car-tafsir.webp" width="1280" height="720" loading="lazy" alt="หน้าตัฟซีรบนจอรถ ซูเราะฮ์ 78 อายะฮ์แรกพร้อมคำแปลไทย"></a><figcaption>ตัฟซีร เลือกเปิดอาหรับ คำแปล หรือตัฟซีร</figcaption></figure>
+    </div>
+
+    <h3 id="car-nearby">มัสยิดและร้านฮาลาลใกล้ตัว</h3>
+    <p>ค้นจาก OpenStreetMap ดูบนแผนที่หรือรายการ แล้วนำทางด้วย Google Maps ข้อมูลอาจไม่ครบทุกแห่ง</p>
+    <div class="shots one">
+      <figure><a href="assets/car-nearby.webp"><img class="screen" src="assets/car-nearby.webp" width="1280" height="720" loading="lazy" alt="แผนที่บนจอรถแสดงมัสยิด 27 แห่งรอบใจกลางกรุงเทพฯ พร้อมปุ่มนำทาง"></a><figcaption>แผนที่มัสยิดรอบตัว</figcaption></figure>
+    </div>
+
+    <h3 id="car-voice">สั่งด้วยเสียง ระหว่างขับ และแป้นพิมพ์</h3>
+    <p>กดไมโครโฟนหรือเปิดคำปลุก “สวัสดีฮาน” สั่งได้ทั้งไทยและอังกฤษ ตั้งให้บังภาพวิดีโอขณะรถเคลื่อนได้โดยเสียงยังเล่นต่อ และมีแป้นพิมพ์ไทย อังกฤษ และสัญลักษณ์บนจอรถ</p>
+    <div class="shots wide">
+      <figure><a href="assets/car-voice.webp"><img class="screen" src="assets/car-voice.webp" width="1280" height="720" loading="lazy" alt="หน้าต่างรับคำสั่งเสียง ตัวอย่างคำสั่งเปิดซูเราะฮ์ยาซีน"></a><figcaption>กำลังฟังคำสั่ง</figcaption></figure>
+      <figure><a href="assets/car-driving.webp"><img class="screen" src="assets/car-driving.webp" width="1280" height="720" loading="lazy" alt="จอรถขณะขับ ภาพวิดีโอถูกปิด แสดงความเร็ว 72 กิโลเมตรต่อชั่วโมง และปุ่มเล่นหรือหยุด"></a><figcaption>บังภาพขณะรถวิ่ง</figcaption></figure>
+      <figure><a href="assets/car-keyboard.webp"><img class="screen" src="assets/car-keyboard.webp" width="1280" height="420" loading="lazy" alt="แป้นพิมพ์ภาษาไทยบนจอรถ มีปุ่มไมโครโฟนและปุ่มสลับภาษา"></a><figcaption>แป้นพิมพ์ภาษาไทย</figcaption></figure>
+    </div>
   </section>
 
-  <section id="phone" class="phone">
-    <img class="screen" src="assets/phone-home.png" width="780" height="1688"
-         alt="หน้าแรกบนมือถือ มีเวลาปัจจุบันใต้เส้นโค้งของวัน วันที่ฮิจเราะฮ์ เวลาละหมาดทั้งห้า อุณหภูมิ ค่าฝุ่น ความชื้น นับถอยหลังถึงเราะมะฎอน และเมนูด้านล่างหกปุ่ม">
-    <div>
-      <h2>บนมือถือ</h2>
-      <p>เมนูด้านล่างแยกเป็น หน้าหลัก อัลกุรอาน ดุอาอ์ กิบลัต ใกล้ตัว และจอรถ (YouTube อยู่ในเมนูจอรถ) หน้าหลักบอกเวลา วันที่ฮิจเราะฮ์ เวลาละหมาดทั้งห้า อุณหภูมิ ค่าฝุ่น นับถอยหลังถึงเราะมะฎอน และอายะฮ์ประจำวัน กด “อากาศทั้งหมด” เพื่อดูรายละเอียดอากาศและฝุ่น อ่านกุรอานแบบคำต่อคำ และตัฟซีรอิบนุกะษีรของญุซ 30 ใช้ได้ทั้งภาษาไทยและอังกฤษ ธีมมืดหรือสว่าง</p>
+  <section id="phone">
+    <h2>บนมือถือ</h2>
+    <h3 id="phone-home">หน้าหลัก</h3>
+    <p>เวลาใต้เส้นโค้งของวัน วันที่ฮิจเราะฮ์ เวลาละหมาดทั้งห้า อุณหภูมิ ค่าฝุ่น ความชื้น นับถอยหลังถึงเราะมะฎอน และอายะฮ์ประจำวัน กด “อากาศทั้งหมด” เพื่อดูรายละเอียด ใช้ได้ทั้งธีมมืดและสว่าง ภาษาไทยและอังกฤษ</p>
+    <div class="shots tall">
+      <figure><a href="assets/phone-home.webp"><img class="screen" src="assets/phone-home.webp" width="780" height="1688" loading="lazy" alt="หน้าหลักบนมือถือธีมมืด มีเวลา วันที่ฮิจเราะฮ์ เวลาละหมาด อุณหภูมิ ค่าฝุ่น และนับถอยหลังถึงเราะมะฎอน"></a><figcaption>ธีมมืด</figcaption></figure>
+      <figure><a href="assets/phone-home-light.webp"><img class="screen" src="assets/phone-home-light.webp" width="780" height="1688" loading="lazy" alt="หน้าหลักบนมือถือธีมสว่าง"></a><figcaption>ธีมสว่าง</figcaption></figure>
+      <figure><a href="assets/phone-air.webp"><img class="screen" src="assets/phone-air.webp" width="780" height="1688" loading="lazy" alt="หน้าอากาศและฝุ่น มีอุณหภูมิ ลม ฝน ดัชนี UV และค่าจากสถานีวัด"></a><figcaption>อากาศและฝุ่น</figcaption></figure>
     </div>
+
+    <h3 id="phone-quran">อัลกุรอาน</h3>
+    <p>เปิดตามซูเราะฮ์ หน้า ญุซ ฮิซบ์ หรือรุกูอ์ ค้นหา เก็บอายะฮ์ที่ชอบ และดาวน์โหลดไว้ฟังออฟไลน์ หน้าอ่านมีความหมายรายคำ (ภาษาอังกฤษ) และคำแปลไทยทั้งอายะฮ์</p>
+    <div class="shots tall">
+      <figure><a href="assets/phone-quran.webp"><img class="screen" src="assets/phone-quran.webp" width="780" height="1688" loading="lazy" alt="หน้าอัลกุรอานบนมือถือ รายการซูเราะฮ์พร้อมปุ่มดาวน์โหลด"></a><figcaption>รายการซูเราะฮ์</figcaption></figure>
+      <figure><a href="assets/phone-reader.webp"><img class="screen" src="assets/phone-reader.webp" width="780" height="1688" loading="lazy" alt="หน้าอ่านซูเราะฮ์อันนะบะอ์ มีความหมายใต้แต่ละคำและคำแปลไทย"></a><figcaption>อ่านแบบคำต่อคำ</figcaption></figure>
+    </div>
+
+    <h3 id="phone-dua">ดุอาอ์ 127 บท แบ่ง 27 หมวด <span class="new">เริ่มในรุ่น 0.0.5</span></h3>
+    <p>เพิ่มจากดุอาอ์ประจำวันหกบท เลือกดูตามหมวด เช่น การเดินทาง อาหาร การนอน เจ็บป่วย และค้นด้วยคำสั้น ๆ อย่าง “ฝน” หรือ “ขับรถ” แต่ละบทมีอาหรับ คำอ่าน ไทย อังกฤษ ที่มา และหมายเหตุเมื่อสายรายงานอ่อนหรือไม่ใช่หะดีษ</p>
+    <div class="shots tall">
+      <figure><a href="assets/phone-dua.webp"><img class="screen" src="assets/phone-dua.webp" width="780" height="1688" loading="lazy" alt="หน้าดุอาอ์บนมือถือ มีปุ่มเลือกหมวดและรายการดุอาอ์ประจำวัน"></a><figcaption>แบ่งตามหมวด</figcaption></figure>
+      <figure><a href="assets/phone-dua-search.webp"><img class="screen" src="assets/phone-dua-search.webp" width="780" height="1688" loading="lazy" alt="ผลค้นหาคำว่าศีลอด แสดงดุอาอ์ในหมวดอาหารและเครื่องดื่ม"></a><figcaption>ค้นด้วยคีย์เวิร์ด</figcaption></figure>
+      <figure><a href="assets/phone-dua-library.webp"><img class="screen" src="assets/phone-dua-library.webp" width="780" height="1688" loading="lazy" alt="หน้าดุอาอ์ละศีลอด มีหมายเหตุว่าสายรายงานอ่อน ตัวบทอาหรับ คำแปลไทยและอังกฤษ"></a><figcaption>ที่มาและหมายเหตุ</figcaption></figure>
+    </div>
+
+    <h3 id="phone-names">99 พระนามของอัลลอฮ์ <span class="new">เริ่มในรุ่น 0.0.5</span></h3>
+    <p>เปิดจากเมนูด้านซ้ายของหน้าหลัก ภาษาที่เลือกเป็นบรรทัดหลัก อีกภาษาเป็นบรรทัดย่อย กดที่พระนามเพื่ออ่านคำอธิบายภาษาอังกฤษ ความหมายไทยแปลโดย AI ยังไม่ได้ตรวจ</p>
+    <div class="shots tall">
+      <figure><a href="assets/phone-drawer.webp"><img class="screen" src="assets/phone-drawer.webp" width="780" height="1688" loading="lazy" alt="เมนูด้านซ้ายของหน้าหลัก มี 99 พระนาม เปลี่ยนภาษา ตั้งค่า และวิธีให้แอพขึ้นจอรถ"></a><figcaption>เมนูด้านซ้าย</figcaption></figure>
+      <figure><a href="assets/phone-names.webp"><img class="screen" src="assets/phone-names.webp" width="780" height="1688" loading="lazy" alt="รายการพระนามของอัลลอฮ์ มีอาหรับ คำอ่าน ความหมายไทยและอังกฤษ"></a><figcaption>โหมดภาษาไทย</figcaption></figure>
+      <figure><a href="assets/phone-names-en.webp"><img class="screen" src="assets/phone-names-en.webp" width="780" height="1688" loading="lazy" alt="รายการ 99 Names of Allah ในโหมดภาษาอังกฤษ"></a><figcaption>โหมดภาษาอังกฤษ</figcaption></figure>
+    </div>
+
+    <h3 id="phone-places">กิบลัตและสถานที่ใกล้ตัว</h3>
+    <p>เข็มกิบลัตบอกว่าต้องหมุนไปทางไหนและระยะทางถึงมักกะฮ์ หน้าใกล้ตัวเรียงมัสยิดและร้านฮาลาลตามระยะทาง กดเพื่อนำทาง</p>
+    <div class="shots tall">
+      <figure><a href="assets/phone-qibla.webp"><img class="screen" src="assets/phone-qibla.webp" width="780" height="1688" loading="lazy" alt="เข็มกิบลัตบนมือถือ บอกให้หมุนซ้าย 73 องศา"></a><figcaption>กิบลัต</figcaption></figure>
+      <figure><a href="assets/phone-nearby.webp"><img class="screen" src="assets/phone-nearby.webp" width="780" height="1688" loading="lazy" alt="รายการมัสยิดใกล้ตัวเรียงตามระยะทาง พร้อมปุ่มนำทาง"></a><figcaption>มัสยิดใกล้ตัว</figcaption></figure>
+    </div>
+
+    <h3 id="phone-car">จอรถและตั้งค่า</h3>
+    <p>เมนูจอรถใช้เปิด YouTube ดูว่า Android Auto มองเห็นแอพหรือยัง และดูวิธีติดตั้ง ส่วนตั้งค่ารวมภาษา ธีม หน้าจอรถ การขับขี่ เสียง ละหมาด และสำรองข้อมูล</p>
+    <div class="shots tall">
+      <figure><a href="assets/phone-car.webp"><img class="screen" src="assets/phone-car.webp" width="780" height="1688" loading="lazy" alt="หน้าจอรถบนมือถือ มีช่อง YouTube ปุ่มแสดงบนจอรถ และสถานะแบตเตอรี่"></a><figcaption>เมนูจอรถ</figcaption></figure>
+      <figure><a href="assets/phone-settings.webp"><img class="screen" src="assets/phone-settings.webp" width="780" height="1688" loading="lazy" alt="หน้าตั้งค่าแอพ แยกเป็นหัวข้อต่าง ๆ"></a><figcaption>ตั้งค่า</figcaption></figure>
+    </div>
+    <p class="notes sample">ภาพทั้งหมดมาจากหน้าจอของแอพ ใช้ตำแหน่งกลางกรุงเทพมหานคร เวลาและเวลาละหมาดในภาพเป็นตัวอย่าง กดที่ภาพเพื่อดูขนาดเต็ม</p>
   </section>
 
   <section id="install" class="install">
@@ -215,7 +294,8 @@
     <h2>ควรรู้ก่อนใช้</h2>
     <p>เวลาละหมาดดึงจาก <a href="https://aladhan.com">Aladhan</a> ตามวิธีคำนวณของสภาศาสนาอิสลามสิงคโปร์ (MUIS) โปรดเทียบกับประกาศของมัสยิดในพื้นที่</p>
     <p>ค่าฝุ่น PM2.5 ในไทยมาจากสถานีวัดของกรมควบคุมมลพิษ (<a href="http://air4thai.pcd.go.th">Air4Thai</a>) ส่วนสภาพอากาศและค่าประมาณอื่นมาจาก <a href="https://open-meteo.com">Open-Meteo</a></p>
-    <p>คำแปลตัฟซีรภาษาไทยแปลด้วย AI และยังไม่ได้ตรวจทาน</p>
+    <p>ดุอาอ์ชุดใหญ่และ 99 พระนามดึงจาก <a href="https://ummahapi.com">UmmahAPI</a> ตอนใช้งาน (ครั้งแรกต้องต่ออินเทอร์เน็ต) บริการนี้ใช้ฟรี</p>
+    <p>คำแปลไทยของตัฟซีร ดุอาอ์ชุดใหญ่ และ 99 พระนาม แปลด้วย AI และยังไม่ได้ตรวจทาน โปรดตรวจกับผู้รู้ก่อนยึดเป็นหลัก</p>
     <p>แอพนี้ติดตั้งเอง ไม่ได้เผยแพร่บน Google Play และไม่ควรมองจอเพื่อดูวิดีโอขณะขับรถ</p>
   </section>
 </main>
@@ -225,7 +305,19 @@
     <div class="toc-title">ในหน้านี้</div>
     <ul>
       <li><a href="#car">บนจอรถ</a></li>
+      <li class="sub"><a href="#car-home">หน้าแรก</a></li>
+      <li class="sub"><a href="#car-prayer">ละหมาดและกิบลัต</a></li>
+      <li class="sub"><a href="#car-quran">อัลกุรอาน</a></li>
+      <li class="sub"><a href="#car-dua">ดุอาอ์และตัฟซีร</a></li>
+      <li class="sub"><a href="#car-nearby">ใกล้ตัว</a></li>
+      <li class="sub"><a href="#car-voice">เสียงและการขับ</a></li>
       <li><a href="#phone">บนมือถือ</a></li>
+      <li class="sub"><a href="#phone-home">หน้าหลัก</a></li>
+      <li class="sub"><a href="#phone-quran">อัลกุรอาน</a></li>
+      <li class="sub"><a href="#phone-dua">ดุอาอ์</a></li>
+      <li class="sub"><a href="#phone-names">99 พระนาม</a></li>
+      <li class="sub"><a href="#phone-places">กิบลัตและใกล้ตัว</a></li>
+      <li class="sub"><a href="#phone-car">จอรถและตั้งค่า</a></li>
       <li><a href="#install">วิธีติดตั้ง</a></li>
       <li class="sub"><a href="#download">ดาวน์โหลดไฟล์</a></li>
       <li class="sub"><a href="#faq">ถ้าติดปัญหา</a></li>
@@ -256,7 +348,7 @@
     let targetId = id;
     const matched = pairs.find(p => p.el.id === id);
     if (matched && matched.a.offsetParent === null) {
-      targetId = 'install';
+      targetId = matched.el.closest('section').id;
     }
     for (const { a, el } of pairs) {
       const on = el.id === targetId;
