@@ -1333,6 +1333,7 @@ class CarLayoutVerifierTest {
             pm10 = 13.0,
             usAqi = 65,
             hijriDateLabel = "20 Rajab 1448",
+            hijriDateLabelTh = "20 เราะญับ 1448",
             prayerTimes = listOf(
                 PrayerTimeEntry(PrayerKey.FAJR, "05:19", 5 * 60 + 19),
                 PrayerTimeEntry(PrayerKey.SUNRISE, "06:39", 6 * 60 + 39),

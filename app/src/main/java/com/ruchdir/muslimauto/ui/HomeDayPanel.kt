@@ -127,7 +127,7 @@ internal fun HomeHeader(
                     }
                     // Under the place, on the same edge as its name.
                     Text(
-                        text = listOf(dateText, ambient.hijriDateLabel).filter { it.isNotBlank() }.joinToString(" · "),
+                        text = listOf(dateText, ambient.hijriDate(isThai)).filter { it.isNotBlank() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MuslimAutoColors.TextSecondary
                     )

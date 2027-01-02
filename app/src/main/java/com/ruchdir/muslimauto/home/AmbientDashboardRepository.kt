@@ -85,9 +85,14 @@ data class AmbientDashboardState(
     val usAqi: Int? = null,
     val prayerTimes: List<PrayerTimeEntry> = emptyList(),
     val hijriDateLabel: String = "",
+    val hijriDateLabelTh: String = "",
     val lastUpdatedMs: Long = 0L,
     val errorMessage: String? = null
 ) {
+    /** The Hijri date in the language on screen; English when no Thai one could be made. */
+    fun hijriDate(isThai: Boolean): String =
+        if (isThai) hijriDateLabelTh.ifBlank { hijriDateLabel } else hijriDateLabel
+
     fun airQualityLevel(): AirQualityLevel {
         val dust = pm25
         val aqi = usAqi
@@ -192,6 +197,8 @@ object AmbientDashboardRepository {
                 usAqi = air?.usAqi ?: currentBeforeFetch.usAqi,
                 prayerTimes = prayer?.entries?.takeIf { it.isNotEmpty() } ?: currentBeforeFetch.prayerTimes,
                 hijriDateLabel = prayer?.hijriLabel?.takeIf { it.isNotBlank() } ?: currentBeforeFetch.hijriDateLabel,
+                hijriDateLabelTh = prayer?.let { it.hijriLabelTh.takeIf { _ -> it.hijriLabel.isNotBlank() } }
+                    ?: currentBeforeFetch.hijriDateLabelTh,
                 lastUpdatedMs = if (anySuccess) System.currentTimeMillis() else currentBeforeFetch.lastUpdatedMs,
                 errorMessage = if (anySuccess) {
                     null
@@ -459,7 +466,8 @@ object AmbientDashboardRepository {
 
     private data class PrayerSnapshot(
         val entries: List<PrayerTimeEntry>,
-        val hijriLabel: String
+        val hijriLabel: String,
+        val hijriLabelTh: String
     )
 
     private fun fetchPrayerTimes(lat: Double, lon: Double): PrayerSnapshot? {
@@ -498,8 +506,25 @@ object AmbientDashboardRepository {
         val hijriLabel = listOf(hijriDay, hijriMonth, hijriYear)
             .filter { it.isNotBlank() }
             .joinToString(" ")
+        val monthNumber = hijriObj?.optJSONObject("month")?.optInt("number") ?: 0
 
-        return PrayerSnapshot(entries = entries, hijriLabel = hijriLabel)
+        return PrayerSnapshot(
+            entries = entries,
+            hijriLabel = hijriLabel,
+            hijriLabelTh = thaiHijriLabel(hijriDay, monthNumber, hijriYear)
+        )
+    }
+
+    private val THAI_HIJRI_MONTHS = listOf(
+        "มุฮัรรอม", "เศาะฟัร", "เราะบีอุลเอาวัล", "เราะบีอุษษานี", "ญุมาดัลอูลา", "ญุมาดัษษานียะฮ์",
+        "เราะญับ", "ชะอ์บาน", "เราะมะฎอน", "เชาวาล", "ซุลเกาะอ์ดะฮ์", "ซุลฮิจญะฮ์"
+    )
+
+    /** "23 เราะญับ 1448"; empty when the month is not one of the twelve. [day] may come as "03". */
+    internal fun thaiHijriLabel(day: String, month: Int, year: String): String {
+        val name = THAI_HIJRI_MONTHS.getOrNull(month - 1) ?: return ""
+        val number = day.toIntOrNull() ?: return ""
+        return listOf(number.toString(), name, year).filter { it.isNotBlank() }.joinToString(" ")
     }
 
     private fun getJson(urlString: String): JSONObject? {

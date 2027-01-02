@@ -2288,7 +2288,7 @@ class CarSurfaceManager(
                     nextKey = next?.first?.key,
                     nowMinutes = nowMinutes,
                     isThai = isThai,
-                    subtitle = listOf(date, ambient.hijriDateLabel, ambient.locationLabel)
+                    subtitle = listOf(date, ambient.hijriDate(isThai), ambient.locationLabel)
                         .filter { it.isNotBlank() }
                         .joinToString(" · "),
                     clock = clock,
@@ -2312,7 +2312,7 @@ class CarSurfaceManager(
                 ""
             }
             carHome.bindPlace(
-                place = listOf(ambient.hijriDateLabel, ambient.locationLabel, fallback)
+                place = listOf(ambient.hijriDate(isThai), ambient.locationLabel, fallback)
                     .filter { it.isNotBlank() }
                     .joinToString(" · "),
                 temperature = ambient.temperatureC?.let { "${it.roundToInt()}°" } ?: "--°",
