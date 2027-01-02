@@ -11,10 +11,10 @@ An **Android Auto** and phone app in Kotlin (Jetpack Compose Material 3 on the p
 
 ## Features
 
-On the phone the bottom bar has **Home** (prayer, Qibla, daily Ayah, Du'a, nearby places, weather), **Qur'an** (all 114 Surahs), **Du'a** (every Du'a as a list, with search) and **Car screen** (YouTube for the car, whether Android Auto can see the app, and how to set it up). Each tab has its own top bar with the microphone; language and settings are in the menu on Home.
+On the phone the bottom bar has **Home** (time and dates, prayer times, weather and PM2.5, days to Ramadan, daily Ayah), **Qur'an** (all 114 Surahs), **Du'a** (every Du'a as a list, with search), **Qibla**, **Nearby** (mosques and halal food) and **Car screen** (YouTube for the car, whether Android Auto can see the app, and how to set it up). Each tab has its own top bar with the microphone; language and settings are in the menu on Home.
 
 ### Prayer
-- Next prayer with countdown on a 24-hour dial, on the car and the phone.
+- Next prayer with countdown: on a 24-hour dial in the car, and on the day's arc on the phone.
 - Optional offline Adhan and on-screen alert, and a Qibla compass relative to the front of the car.
 - GPS or network location, weather and PM2.5, and an optional night dimmer. In Thailand the PM2.5 figure is the nearest station's hourly reading from the Pollution Control Department ([Air4Thai](http://air4thai.pcd.go.th)); elsewhere it is Open-Meteo's model estimate.
 
