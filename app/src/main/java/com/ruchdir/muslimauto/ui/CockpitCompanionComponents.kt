@@ -6,11 +6,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,24 +21,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Upload
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -51,13 +42,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruchdir.muslimauto.browser.WebAdBlockManager
@@ -66,205 +54,12 @@ import com.ruchdir.muslimauto.car.NightDimmerManager
 import com.ruchdir.muslimauto.car.NightDimmerMode
 import com.ruchdir.muslimauto.home.AdhanAudioMode
 import com.ruchdir.muslimauto.home.AdhanPlayerManager
-import com.ruchdir.muslimauto.home.AmbientDashboardState
-import com.ruchdir.muslimauto.home.NearbyPlaceCategory
-import com.ruchdir.muslimauto.home.NearbyPlacesRepository
-import com.ruchdir.muslimauto.home.QuranSurahRepository
-import com.ruchdir.muslimauto.home.QuranSurahUiState
-import com.ruchdir.muslimauto.home.nearbySearchFailed
 import com.ruchdir.muslimauto.state.BackupRestoreManager
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoColors
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.ZonedDateTime
 import kotlin.math.roundToInt
 
-/**
- * The cards under the clock on the phone's Home:
- * 1. Friday Surah Al-Kahf reminder
- * 2. Nearby mosques and halal food
- */
-@Composable
-fun PhoneSmartCockpitHub(
-    ambient: AmbientDashboardState,
-    isThai: Boolean,
-    now: ZonedDateTime
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val nearbyState by NearbyPlacesRepository.state.collectAsStateWithLifecycle()
-
-    var nearbyExpanded by remember { mutableStateOf(false) }
-
-    val search: (NearbyPlaceCategory) -> Unit = { category ->
-        nearbyExpanded = true
-        scope.launch {
-            NearbyPlacesRepository.searchNearby(
-                category = category,
-                latitude = ambient.latitude,
-                longitude = ambient.longitude
-            )
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // On Friday, the Surah that is read that day.
-        if (QuranSurahUiState.isFridayKahfWindow(now)) {
-            Column {
-                HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
-                HomeRow(
-                    icon = Icons.AutoMirrored.Rounded.MenuBook,
-                    title = if (isThai) "ซูเราะฮ์อัลกะฮ์ฟิ" else "Surah Al-Kahf",
-                    subtitle = if (isThai) "ซุนนะฮ์วันศุกร์ แตะเพื่อฟัง" else "Friday Sunnah. Tap to listen",
-                    trailingIcon = Icons.Rounded.PlayArrow,
-                    onClick = {
-                        QuranSurahRepository.playOrToggleSurah(context, QuranSurahUiState.SURAH_AL_KAHF_NUMBER)
-                    }
-                )
-            }
-        }
-
-        HomeSection(
-            title = if (isThai) "สถานที่ใกล้ตัว" else "Nearby places",
-            trailing = {
-                if (nearbyExpanded) {
-                    IconButton(onClick = { nearbyExpanded = false }, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = if (isThai) "ปิดผลค้นหา" else "Close results",
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-        ) {
-            Column {
-                HomeRow(
-                    icon = Icons.Rounded.LocationOn,
-                    title = if (isThai) "มัสยิดใกล้ฉัน" else "Mosques near me",
-                    onClick = { search(NearbyPlaceCategory.MOSQUE) }
-                )
-                HomeRow(
-                    icon = Icons.Rounded.Restaurant,
-                    title = if (isThai) "อาหารฮาลาล" else "Halal food",
-                    onClick = { search(NearbyPlaceCategory.HALAL_FOOD) }
-                )
-                HomeRow(
-                    icon = Icons.Rounded.Map,
-                    title = if (isThai) "ค้นใน Google Maps" else "Search in Google Maps",
-                    onClick = {
-                        NearbyPlacesRepository.launchPhoneQuickSearch(
-                            context = context,
-                            category = nearbyState.activeCategory,
-                            isThai = isThai
-                        )
-                    }
-                )
-
-                if (nearbyExpanded) {
-                    val items = nearbyState.activeItems
-                    when {
-                        nearbyState.isLoading && items.isEmpty() -> {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.padding(vertical = 6.dp)
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text(
-                                    text = if (isThai) "กำลังค้นหาสถานที่ใกล้พิกัดปัจจุบัน..." else "Searching nearby...",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MuslimAutoColors.TextSecondary
-                                )
-                            }
-                        }
-                        items.isEmpty() -> {
-                            val failed = !nearbyState.errorMessage.isNullOrBlank()
-                            Text(
-                                text = when {
-                                    failed -> nearbySearchFailed(isThai)
-                                    isThai -> "ไม่พบข้อมูลในรัศมีใกล้เคียง แตะไอคอนแผนที่เพื่อค้นหาผ่าน Google Maps"
-                                    else -> "No places found nearby. Tap the map button to search in Google Maps."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MuslimAutoColors.TextSecondary
-                            )
-                        }
-                        else -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items.take(5).forEach { item ->
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MuslimAutoColors.SurfaceElevated,
-                                        border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable(role = Role.Button) {
-                                                NearbyPlacesRepository.launchPhoneNavigation(context, item)
-                                            }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MuslimAutoColors.SurfaceElevated
-                                            ) {
-                                                Text(
-                                                    text = item.formattedDistance(isThai),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MuslimAutoColors.AccentCyan,
-                                                    fontWeight = FontWeight.Bold,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                                )
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = item.name,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                if (item.subtitle.isNotBlank()) {
-                                                    Text(
-                                                        text = item.subtitle,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MuslimAutoColors.TextSecondary,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                }
-                                            }
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text(
-                                                    text = if (isThai) "นำทาง" else "Go",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MuslimAutoColors.AccentCyan,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Icon(
-                                                    imageVector = Icons.Rounded.ChevronRight,
-                                                    contentDescription = null,
-                                                    tint = MuslimAutoColors.AccentCyan,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 /**
  * Settings Card: Offline Adhan Call to Prayer + Auto Media Duck/Pause & Resume.

@@ -1,5 +1,8 @@
 package com.ruchdir.muslimauto.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -589,6 +592,11 @@ private fun MuslimAutoCompanionScreen() {
                     DashBridgeController.selectPhoneTab(PhoneTab.QURAN)
                 }
                 VoiceUiAction.CLOSE_KARAOKE -> isKaraokeOpen = false
+                // With a car connected the car shows the places, and the phone stays where it is.
+                VoiceUiAction.OPEN_NEARBY_MOSQUES, VoiceUiAction.OPEN_NEARBY_HALAL ->
+                    if (!DashBridgeController.uiState.value.isCarConnected) {
+                        DashBridgeController.selectPhoneTab(PhoneTab.NEARBY)
+                    }
                 else -> Unit
             }
         }
@@ -604,6 +612,23 @@ private fun MuslimAutoCompanionScreen() {
             isThai = isThai,
             onClick = triggerVoiceCommand
         )
+    }
+    val refreshPlace: () -> Unit = {
+        coroutineScope.launch {
+            AmbientDashboardRepository.refresh(context, uiState.language == AppLanguage.TH)
+        }
+    }
+    val requestLocationAndRefresh: () -> Unit = {
+        if (AmbientDashboardRepository.hasLocationPermission(context)) {
+            refreshPlace()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            )
+        }
     }
     // Leaving Home by voice or a shared link must not leave the menu lying open over another tab.
     LaunchedEffect(uiState.phoneTab) {
@@ -688,31 +713,8 @@ private fun MuslimAutoCompanionScreen() {
                                 HomeLandingWorkspace(
                                     uiState = uiState,
                                     strings = strings,
-                                    onRequestLocationAndRefresh = {
-                                        if (AmbientDashboardRepository.hasLocationPermission(context)) {
-                                            coroutineScope.launch {
-                                                AmbientDashboardRepository.refresh(
-                                                    context,
-                                                    uiState.language == AppLanguage.TH
-                                                )
-                                            }
-                                        } else {
-                                            locationPermissionLauncher.launch(
-                                                arrayOf(
-                                                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                                                    Manifest.permission.ACCESS_FINE_LOCATION
-                                                )
-                                            )
-                                        }
-                                    },
-                                    onRefreshOnly = {
-                                        coroutineScope.launch {
-                                            AmbientDashboardRepository.refresh(
-                                                context,
-                                                uiState.language == AppLanguage.TH
-                                            )
-                                        }
-                                    }
+                                    onRequestLocationAndRefresh = requestLocationAndRefresh,
+                                    onRefreshOnly = refreshPlace
                                 )
                             }
                         }
@@ -726,6 +728,22 @@ private fun MuslimAutoCompanionScreen() {
                         )
 
                         PhoneTab.DUA -> DuaWorkspace(language = uiState.language, topBarEnd = micButton)
+
+                        PhoneTab.QIBLA -> QiblaWorkspace(
+                            strings = strings,
+                            isThai = isThai,
+                            onLocationClick = requestLocationAndRefresh,
+                            onRefreshClick = refreshPlace,
+                            topBarEnd = micButton
+                        )
+
+                        PhoneTab.NEARBY -> NearbyWorkspace(
+                            strings = strings,
+                            isThai = isThai,
+                            onLocationClick = requestLocationAndRefresh,
+                            onRefreshClick = refreshPlace,
+                            topBarEnd = micButton
+                        )
 
                         PhoneTab.CAR -> Column(modifier = Modifier.fillMaxSize()) {
                             PhoneTopBar(title = if (isThai) "จอรถ" else "Car screen", actions = micButton)
@@ -1149,6 +1167,7 @@ private fun PhoneVoiceCommandDialog(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MinimalBottomAppBar(
     activeTab: PhoneTab,
@@ -1167,14 +1186,17 @@ private fun MinimalBottomAppBar(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
+            // Six names in large text would break mid-word in one line, so they take two.
+            val perRow = if (showLabels && LocalDensity.current.fontScale > 1.3f) 3 else 6
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .heightIn(min = if (showLabels) 64.dp else 56.dp)
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.Center,
+                maxItemsInEachRow = perRow
             ) {
                 MinimalNavItem(
                     iconRes = R.drawable.ic_nav_home,
@@ -1207,6 +1229,26 @@ private fun MinimalBottomAppBar(
                     onClick = { onSelectTab(PhoneTab.DUA) }
                 )
                 MinimalNavItem(
+                    iconRes = R.drawable.ic_nav_qibla,
+                    label = if (isThai) "กิบลัต" else "Qibla",
+                    selected = activeTab == PhoneTab.QIBLA,
+                    motion = NavMotion.SPIN,
+                    showLabel = showLabels,
+                    showStatusDot = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onSelectTab(PhoneTab.QIBLA) }
+                )
+                MinimalNavItem(
+                    iconRes = R.drawable.ic_nav_nearby,
+                    label = if (isThai) "ใกล้ตัว" else "Nearby",
+                    selected = activeTab == PhoneTab.NEARBY,
+                    motion = NavMotion.DROP,
+                    showLabel = showLabels,
+                    showStatusDot = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onSelectTab(PhoneTab.NEARBY) }
+                )
+                MinimalNavItem(
                     iconRes = R.drawable.ic_nav_car,
                     label = if (isThai) "จอรถ" else "Car screen",
                     selected = activeTab == PhoneTab.CAR,
@@ -1225,7 +1267,7 @@ private fun MinimalBottomAppBar(
 }
 
 /** How a tab's icon arrives when it is chosen. */
-private enum class NavMotion { POP, TURN, RISE, DRIVE }
+private enum class NavMotion { POP, TURN, RISE, SPIN, DROP, DRIVE }
 
 @Composable
 private fun MinimalNavItem(
@@ -1299,6 +1341,10 @@ private fun MinimalNavItem(
                     NavMotion.TURN -> rotationY = -80f * left
                     // Hands being raised.
                     NavMotion.RISE -> translationY = 10.dp.toPx() * left
+                    // A needle swinging round.
+                    NavMotion.SPIN -> rotationZ = -120f * left
+                    // A pin dropping.
+                    NavMotion.DROP -> translationY = -12.dp.toPx() * left
                     // Driving in.
                     NavMotion.DRIVE -> translationX = -18.dp.toPx() * left
                 }

@@ -2,6 +2,7 @@ package com.ruchdir.muslimauto.home
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DayDialTest {
@@ -57,5 +58,15 @@ class DayDialTest {
             listOf(PrayerKey.FAJR, PrayerKey.DHUHR, PrayerKey.ASR, PrayerKey.MAGHRIB, PrayerKey.ISHA),
             DayDial.prayers(day).map { it.key }
         )
+    }
+
+    @Test
+    fun theArcRunsFromJustBeforeFajrToAfterIsha() {
+        val fajr = 5 * 60 + 20
+        val isha = 19 * 60 + 15
+        assertEquals(0f, DayDial.along(fajr - 30, fajr, isha), 0.001f)
+        assertEquals(1f, DayDial.along(isha + 45, fajr, isha), 0.001f)
+        assertTrue(DayDial.along(2 * 60, fajr, isha) < 0f)
+        assertTrue(DayDial.along(23 * 60, fajr, isha) > 1f)
     }
 }

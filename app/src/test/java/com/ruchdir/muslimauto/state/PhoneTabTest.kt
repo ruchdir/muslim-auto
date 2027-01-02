@@ -10,7 +10,7 @@ class PhoneTabTest {
     @Test
     fun onlyHomeTakesTheCarScreenWithIt() {
         DashBridgeController.setMode(DashMode.BROWSER)
-        for (tab in listOf(PhoneTab.QURAN, PhoneTab.DUA, PhoneTab.CAR)) {
+        for (tab in listOf(PhoneTab.QURAN, PhoneTab.DUA, PhoneTab.QIBLA, PhoneTab.NEARBY, PhoneTab.CAR)) {
             DashBridgeController.selectPhoneTab(tab)
             assertEquals(tab, state.phoneTab)
             assertEquals(DashMode.BROWSER, state.mode)

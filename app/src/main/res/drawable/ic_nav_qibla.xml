@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- The Kaaba seen from a corner, with the band round it and the door. -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,2.8l8.2,3.4v11.6L12,21.2l-8.2,-3.4V6.2z"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M3.8,6.2L12,9.6l8.2,-3.4M12,9.6v11.6"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3.8,9.5L12,12.9l8.2,-3.4v2.3L12,15.2l-8.2,-3.4zM15,19.9v-3.4l2.4,-1v3.4z"
+        android:strokeWidth="1"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+</vector>

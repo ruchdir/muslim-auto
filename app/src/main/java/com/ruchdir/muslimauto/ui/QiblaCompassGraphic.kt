@@ -13,12 +13,6 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.res.ResourcesCompat
 import com.ruchdir.muslimauto.R
 import kotlin.math.abs
@@ -275,38 +269,5 @@ class QiblaCompassView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         painter.draw(canvas, width, height, qiblaTrueDeg, headingDeg, turnDeg, isThai)
-    }
-}
-
-@Composable
-fun QiblaCompassCanvas(
-    qiblaTrueDeg: Int,
-    headingDeg: Float,
-    turnDeg: Int,
-    isThai: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val density = androidx.compose.ui.platform.LocalDensity.current.density
-    val painter = remember(density) {
-        QiblaCompassPainter(
-            density = density,
-            regularTypeface = ResourcesCompat.getFont(context, R.font.ibm_plex_sans_thai_regular) ?: Typeface.DEFAULT,
-            boldTypeface = ResourcesCompat.getFont(context, R.font.ibm_plex_sans_thai_bold) ?: Typeface.DEFAULT_BOLD
-        )
-    }
-
-    Canvas(modifier = modifier) {
-        drawIntoCanvas { canvas ->
-            painter.draw(
-                canvas = canvas.nativeCanvas,
-                width = size.width.toInt(),
-                height = size.height.toInt(),
-                qiblaTrueDeg = qiblaTrueDeg,
-                headingDeg = headingDeg,
-                turnDeg = turnDeg,
-                isThai = isThai
-            )
-        }
     }
 }

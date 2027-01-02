@@ -23,6 +23,16 @@ object DayDial {
         else Period(set, rise, night = true)
     }
 
+    /**
+     * Where a time sits along the phone's arc of the day: 0 half an hour before Fajr, 1 three
+     * quarters of an hour after Isha, and outside that range in the night.
+     */
+    fun along(minutesOfDay: Int, fajr: Int, isha: Int): Float {
+        val from = fajr - 30
+        val span = isha + 45 - from
+        return if (span > 0) (minutesOfDay - from).toFloat() / span else 0.5f
+    }
+
     /** The five prayers, without sunrise, which is marked on the ring only by where daylight starts. */
     fun prayers(entries: List<PrayerTimeEntry>): List<PrayerTimeEntry> =
         entries.filter { it.key != PrayerKey.SUNRISE }

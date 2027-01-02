@@ -1,5 +1,6 @@
 package com.ruchdir.muslimauto.ui
 
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
@@ -7,6 +8,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import com.ruchdir.muslimauto.home.RamadanCountdown
 import com.ruchdir.muslimauto.home.QuranDivisions
 import com.ruchdir.muslimauto.home.QuranDivision
 import androidx.compose.material3.DropdownMenuItem
@@ -83,7 +85,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,11 +109,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruchdir.muslimauto.home.AmbientDashboardRepository
-import com.ruchdir.muslimauto.home.AmbientDashboardState
-import com.ruchdir.muslimauto.home.DuaItem
-import com.ruchdir.muslimauto.home.DuaRepository
-import com.ruchdir.muslimauto.home.HeadingSource
-import com.ruchdir.muslimauto.home.QiblaHeadingTracker
 import com.ruchdir.muslimauto.home.QuranRepository
 import com.ruchdir.muslimauto.home.QuranSurahInfo
 import com.ruchdir.muslimauto.home.QuranSurahRepository
@@ -126,11 +122,9 @@ import com.ruchdir.muslimauto.ui.theme.AmiriFontFamily
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.roundToInt
 
 @Composable
 fun HomeLandingWorkspace(
@@ -145,7 +139,6 @@ fun HomeLandingWorkspace(
     val quranState by QuranRepository.state.collectAsStateWithLifecycle()
     var isQuranFullscreen by remember { mutableStateOf(false) }
     var isQuranBookmarksDialogOpen by remember { mutableStateOf(false) }
-    var isQiblaDialogOpen by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
 
     LaunchedEffect(Unit) {
@@ -160,7 +153,7 @@ fun HomeLandingWorkspace(
     val isThai = uiState.language.code == "th"
     val locale = if (isThai) Locale.forLanguageTag("th-TH") else Locale.ENGLISH
     val dateFormatter = remember(isThai) {
-        DateTimeFormatter.ofPattern("EEE d MMM yyyy", locale)
+        DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", locale)
     }
     Column(
         modifier = Modifier
@@ -168,23 +161,40 @@ fun HomeLandingWorkspace(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        HomeHeader(
+        DayDome(
+            ambient = ambient,
+            isThai = isThai,
+            currentTime = now.toLocalTime(),
+            dateText = now.format(dateFormatter)
+        )
+        PrayerTimes(ambient = ambient, strings = strings, isThai = isThai, currentTime = now.toLocalTime())
+        WeatherCells(ambient = ambient, strings = strings, isThai = isThai)
+        PlaceLine(
             ambient = ambient,
             strings = strings,
             isThai = isThai,
-            dateText = now.format(dateFormatter),
             onLocationClick = onRequestLocationAndRefresh,
             onRefreshClick = onRefreshOnly
         )
 
-        PrayerDialPanel(
-            ambient = ambient,
-            strings = strings,
-            isThai = isThai,
-            currentTime = now.toLocalTime()
-        )
+        val today = now.toLocalDate()
+        remember(today) { RamadanCountdown.on(today) }?.let { RamadanRow(it, isThai) }
 
-        QiblaRow(ambient = ambient, isThai = isThai, onClick = { isQiblaDialogOpen = true })
+        // On Friday, the Surah that is read that day.
+        if (QuranSurahUiState.isFridayKahfWindow(now)) {
+            Column {
+                HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
+                HomeRow(
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
+                    title = if (isThai) "ซูเราะฮ์อัลกะฮ์ฟิ" else "Surah Al-Kahf",
+                    subtitle = if (isThai) "ซุนนะฮ์วันศุกร์ แตะเพื่อฟัง" else "Friday Sunnah. Tap to listen",
+                    trailingIcon = Icons.Rounded.PlayArrow,
+                    onClick = {
+                        QuranSurahRepository.playOrToggleSurah(context, QuranSurahUiState.SURAH_AL_KAHF_NUMBER)
+                    }
+                )
+            }
+        }
 
         QuranDailyCard(
             quranState = quranState,
@@ -207,19 +217,6 @@ fun HomeLandingWorkspace(
             },
             onExpand = { isQuranFullscreen = true }
         )
-
-        DuaSectionCard(
-            strings = strings,
-            uiState = uiState
-        )
-
-        PhoneSmartCockpitHub(
-            ambient = ambient,
-            isThai = isThai,
-            now = now
-        )
-
-        WeatherPanel(ambient = ambient, strings = strings, isThai = isThai)
 
         ambient.errorMessage?.let { err ->
             Text(
@@ -273,15 +270,6 @@ fun HomeLandingWorkspace(
                 QuranRepository.toggleBookmark(context, saved)
             },
             onDismiss = { isQuranBookmarksDialogOpen = false }
-        )
-    }
-
-    if (isQiblaDialogOpen) {
-        QiblaCompassDialog(
-            ambient = ambient,
-            strings = strings,
-            isThai = isThai,
-            onDismiss = { isQiblaDialogOpen = false }
         )
     }
 }
@@ -1644,211 +1632,5 @@ private fun SurahListRowCard(
             }
             HorizontalDivider(color = MuslimAutoColors.BorderSubtle)
         }
-    }
-}
-
-@Composable
-private fun QiblaCompassDialog(
-    ambient: AmbientDashboardState,
-    strings: AppStrings,
-    isThai: Boolean,
-    onDismiss: () -> Unit
-) {
-    val context = LocalContext.current
-    val headingState by QiblaHeadingTracker.state.collectAsStateWithLifecycle()
-
-    DisposableEffect(Unit) {
-        QiblaHeadingTracker.start(context)
-        onDispose { QiblaHeadingTracker.stop() }
-    }
-
-    val qiblaTrueDeg = remember(ambient.latitude, ambient.longitude) {
-        AmbientDashboardRepository.computeQiblaBearingDegrees(ambient.latitude, ambient.longitude)
-    }
-    val distanceKm = remember(ambient.latitude, ambient.longitude) {
-        QiblaHeadingTracker.distanceToKaabaKm(ambient.latitude, ambient.longitude)
-    }
-    val turnDeg = QiblaHeadingTracker.signedTurnAngle(qiblaTrueDeg, headingState.headingDegrees)
-    val guidanceText = QiblaHeadingTracker.formatTurnGuidance(turnDeg, isThai)
-    val aligned = kotlin.math.abs(turnDeg) <= 8
-
-    ActivityOverlay(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MuslimAutoColors.Canvas)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (isThai) "ทิศกิบลัต (ยึดด้านบนหน้าจอ / หน้ารถ)" else "Car-Relative Qibla (Heading-Up)",
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MuslimAutoColors.TextPrimary
-                    )
-                    Text(
-                        text = "${ambient.locationLabel} · ${if (isThai) "ห่างมักกะฮ์ ~$distanceKm กม." else "Makkah ~$distanceKm km"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MuslimAutoColors.TextSecondary
-                    )
-                }
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = strings.closeLabel,
-                        tint = MuslimAutoColors.TextPrimary
-                    )
-                }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = if (aligned) MuslimAutoColors.SurfaceElevated else MuslimAutoColors.SurfaceBase,
-                border = BorderStroke(1.dp, if (aligned) MuslimAutoColors.StatusGreen else MuslimAutoColors.TextSecondary),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = guidanceText,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (aligned) MuslimAutoColors.StatusGreen else MuslimAutoColors.TextSecondary,
-                        textAlign = TextAlign.Center
-                    )
-                    val srcLabel = when (headingState.source) {
-                        HeadingSource.GPS_CAR_COURSE ->
-                            if (isThai) "อ้างอิงจาก GPS ทิศขับขี่ (${headingState.speedKmh.roundToInt()} km/h)" else "GPS Car Course (${headingState.speedKmh.roundToInt()} km/h)"
-                        HeadingSource.COMPASS_SENSOR ->
-                            if (isThai) "อ้างอิงจากเข็มทิศหน้าจอ (เหมือน Google Maps)" else "Live Screen Compass (Google Maps style)"
-                        HeadingSource.MANUAL_CAR_HEADING ->
-                            if (isThai) "กำหนดทิศหน้ารถเอง" else "Manual Car Heading"
-                    }
-                    Text(
-                        text = srcLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MuslimAutoColors.TextSecondary
-                    )
-                }
-            }
-
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                shape = RoundedCornerShape(8.dp),
-                color = MuslimAutoColors.SurfaceBase,
-                border = BorderStroke(1.dp, MuslimAutoColors.BorderSubtle)
-            ) {
-                QiblaCompassCanvas(
-                    qiblaTrueDeg = qiblaTrueDeg,
-                    headingDeg = headingState.headingDegrees,
-                    turnDeg = turnDeg,
-                    isThai = isThai,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp)
-                )
-            }
-
-            Text(
-                text = strings.qiblaHintLine,
-                style = MaterialTheme.typography.labelSmall,
-                color = MuslimAutoColors.TextSecondary
-            )
-
-            // Quick orientation helpers for parked cars where dashboard steel affects sensors
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = headingState.manualHeadingDegrees == null,
-                    onClick = { QiblaHeadingTracker.setManualHeading(null) },
-                    label = { Text(if (isThai) "Auto (GPS/เข็มทิศ)" else "Auto") }
-                )
-                FilterChip(
-                    selected = false,
-                    onClick = { QiblaHeadingTracker.nudgeManualHeading(-15f) },
-                    label = { Text("-15°") }
-                )
-                FilterChip(
-                    selected = false,
-                    onClick = { QiblaHeadingTracker.nudgeManualHeading(+15f) },
-                    label = { Text("+15°") }
-                )
-                listOf(
-                    0f to if (isThai) "เหนือ (N)" else "Car N",
-                    90f to if (isThai) "ออก (E)" else "Car E",
-                    180f to if (isThai) "ใต้ (S)" else "Car S",
-                    270f to if (isThai) "ตก (W)" else "Car W"
-                ).forEach { (deg, lbl) ->
-                    FilterChip(
-                        selected = headingState.manualHeadingDegrees == deg,
-                        onClick = { QiblaHeadingTracker.setManualHeading(deg) },
-                        label = { Text(lbl) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DuaSectionCard(
-    strings: AppStrings,
-    uiState: DashBridgeUiState
-) {
-    val context = LocalContext.current
-    val items = DuaRepository.items
-    val playingDuaId by DuaRepository.playingDuaId.collectAsStateWithLifecycle()
-    val ambientWeatherCode = AmbientDashboardRepository.state.collectAsStateWithLifecycle().value.weatherCode
-    var selectedId by remember {
-        val nowLocal = LocalTime.now()
-        mutableStateOf(
-            DuaRepository.recommendedDuaId(
-                hourOfDay = nowLocal.hour,
-                minuteOfHour = nowLocal.minute,
-                weatherCode = ambientWeatherCode
-            )
-        )
-    }
-    val selectedDua: DuaItem = items.firstOrNull { it.id == selectedId } ?: items.first()
-    val isThai = uiState.language.code == "th"
-    val isSpeaking = playingDuaId == selectedDua.id
-
-    HomeSection(title = strings.dailyDuasTitle) {
-        UnderlinedChoices(
-            choices = items,
-            selected = selectedDua,
-            label = { if (isThai) it.titleTh else it.titleEn },
-            onSelect = { selectedId = it.id }
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            DuaText(dua = selectedDua, isThai = isThai)
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-        ListenButton(
-            isPlaying = isSpeaking,
-            label = strings.listenDuaBtn,
-            stopLabel = strings.stopDuaBtn,
-            onClick = { DuaRepository.toggleSpeak(context, selectedDua, uiState.language) }
-        )
     }
 }

@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.ruchdir.muslimauto.ui.theme.MuslimAutoColors
 
 /*
- * The parts Home is made of, in the manner of the prayer dial above them: no boxes, a hairline
+ * The parts Home is made of, in the manner of the top of the page: no boxes, a hairline
  * between one thing and the next, one kind of heading, one kind of button and one kind of row.
  */
 

@@ -85,7 +85,6 @@ data class AppStrings(
     val downloadAllConfirmTitle: String,
     val downloadAllConfirmFmt: (Int) -> String,
     val downloadingAllProgressFmt: (Int, Int) -> String,
-    val qiblaHintLine: String
 )
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
@@ -172,7 +171,6 @@ private val ThaiStrings = AppStrings(
     downloadAllConfirmTitle = "โหลดเสียงอัลกุรอานออฟไลน์ทั้งหมด?",
     downloadAllConfirmFmt = { rem -> "จะดาวน์โหลดไฟล์เสียงอีก $rem ซูเราะฮ์ (ประมาณ ~${rem * 8} MB) พร้อม Word-by-Word และตัฟซีรลงเครื่อง แนะนำให้ใช้ Wi-Fi" },
     downloadingAllProgressFmt = { done, total -> "กำลังโหลดออฟไลน์ $done/$total ซูเราะฮ์" },
-    qiblaHintLine = "ด้านบนจอคือด้านหน้ารถ · รถวิ่งใช้ GPS อัตโนมัติ, รถจอดใช้เข็มทิศหรือเลือกทิศหน้ารถด้านล่าง"
 )
 
 private val EnglishStrings = AppStrings(
@@ -254,5 +252,4 @@ private val EnglishStrings = AppStrings(
     downloadAllConfirmTitle = "Download All 114 Surahs Offline?",
     downloadAllConfirmFmt = { rem -> "This downloads $rem remaining Surah MP3s (~${rem * 8} MB) plus Word-by-Word & Tafsir for offline listening. Wi-Fi recommended." },
     downloadingAllProgressFmt = { done, total -> "Downloading offline $done/$total Surahs" },
-    qiblaHintLine = "Top of screen is front of car · Uses GPS course while driving or compass/manual when parked"
 )

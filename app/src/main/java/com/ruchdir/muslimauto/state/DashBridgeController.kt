@@ -24,6 +24,8 @@ enum class PhoneTab {
     HOME,
     QURAN,
     DUA,
+    QIBLA,
+    NEARBY,
     CAR
 }
 
