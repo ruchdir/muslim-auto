@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build and publish (e.g. v0.0.4)"
+        description: "Release tag to build and publish (e.g. v0.0.5)"
         required: true
-        default: "v0.0.4"
+        default: "v0.0.5"
 
 permissions:
   contents: write
@@ -103,11 +103,9 @@ jobs:
           Prayer times, Qur'an, Du'a and YouTube for Android Auto. Android 10 or newer.
 
           ### What's New in \`${TAG}\`
-          - A new Home on the phone: the day's arc with both dates, prayer times, weather, days to Ramadan and the daily Ayah. Qibla and Nearby have their own tabs.
-          - PM2.5 in Thailand now comes from the nearest monitoring station, and a new page lists all weather and air readings.
-          - The Hijri month is written in Thai when the app is in Thai, on the phone and in the car.
-          - The app tells you when a newer version is out.
-          - Menu icons are shown without names by default; a setting turns the names back on, on the phone and in the car.
+          - Du'a on the phone: 127 more in 27 groups, searched by keyword, with the source of each and a note where its chain is weak. The car keeps its six Du'as.
+          - The 99 Names of Allah, in the menu on the phone's Home.
+          - Both come from UmmahAPI, so the first time needs the internet. Their Thai is translated by AI and not yet reviewed.
 
           ### Download
           | File | Size | SHA-256 |
